@@ -119,6 +119,11 @@ keeps the first in native load order (project before global) and reports the
 rest. The catalog mirrors that as a warning naming both paths and marks only the
 losing skill unavailable; the runtime admits that SDK collision only between
 bound catalog members whose loser is not enabled.
+Likewise, an admitted skill entry from which the SDK loads **no** skill (for
+example invalid frontmatter YAML or a missing description) is skipped natively.
+The catalog reports an `invalid-skill-skipped` warning with the parser's reason
+and marks only that entry unavailable; it does not refuse the catalog or block
+session startup. An entry yielding several skills remains an error.
 
 Native manifests and declarations remain separate source-admission boundaries.
 Support admitted read-only/symlinked sources without treating metadata as arbitrary
