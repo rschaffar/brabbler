@@ -30,6 +30,18 @@ function renderMessage(message, props = {}) {
 }
 
 const timestamp = Date.parse("2026-01-02T13:04:05.000Z");
+test("shows a saved shell output truncation error without offering a missing download", () => {
+  const message = { role: "bashExecution", command: "printf example", output: "last line", exitCode: 0,
+    truncated: true, timestamp, excludeFromContext: true };
+  const props = { sessionId: "shell-session" };
+  const failed = renderMessage({ ...message, fullOutputError: "Disk quota exceeded" }, props);
+  assert.match(failed, /Output truncated\. Could not save the full output: Disk quota exceeded/);
+  assert.doesNotMatch(failed, /view full output|download full output|bash-output/);
+  const saved = renderMessage({ ...message, fullOutputPath: "/tmp/retained.log" }, props);
+  assert.match(saved, /\/api\/agent\/shell-session\/bash-output\?path=%2Ftmp%2Fretained\.log&amp;download=1/);
+  assert.doesNotMatch(saved, /Could not save/);
+});
+
 const timestampedAssistant = {
   role: "assistant",
   content: [{ type: "text", text: "Timestamped answer" }],

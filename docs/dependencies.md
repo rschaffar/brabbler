@@ -54,6 +54,55 @@ Subsequent changes only document these results, not a new application-suite run.
 No host-service activation, publication, native macOS or live-provider verification
 is claimed.
 
+## Pi SDK 1.7.0 checkpoint (2026-11-27; Linux verified)
+
+The four direct Pi pins and all eight coordinated packages move from **1.6.0**
+to **1.7.0**. Pi AI upgrades `@google/genai` to **3.6.1** and adds a direct AWS
+credential-provider pin, **3.972.82**. Its exact version is nested and does not
+replace Bedrock's existing resolution. Undici, TypeBox, Node, native PTY and the
+independent demo lock are unchanged.
+
+The twelve-target child-environment patch now filters the two new Windows shell
+launches. The complete standalone exclusion covers **90** entries. Both private
+MCP bridge modules are byte-identical; both package guards move to exact 1.7.0.
+The native HTTP fixture exercises a split SSE response with a string request ID.
+See [SDK installation policy](sdk-command-environment.md).
+
+The Codex speed adapter still mirrors native reasoning options. The SDK now uses
+the initial Codex effort at the top level and sends later changes as transcript
+updates. Brabbler surfaces Pi's saved Bash truncation error when there is no full
+output file. Session format remains v3. Pi migrates `showCacheMissNotices` to four
+`notices` fields in memory, with explicit new values winning; a subsequent
+settings save persists the migration. Pi 1.6.0 will not read those new fields if
+rolled back. The SDK removed install telemetry; the obsolete opt-outs are no
+longer present in Brabbler's fixtures. Standalone terminal resume and codemode
+model tools are not enabled by this upgrade. Pi now reports stored credentials
+as configured only when they resolve for a known provider; the save/remove
+regression registers a synthetic provider instead of relying on the old behavior.
+
+Fresh public lock-only audits report the same **7 moderate package findings** in
+the TypeScript-ESLint minimatch chain (`GHSA-g3hv-75wg-m249`) and **zero** in the
+runtime-only graph. This is not whole-artifact security clearance.
+
+Complete fresh Linux acceptance passed **543 core files / 4,920 tests / 14 suites**,
+**26 browser/terminal groups / 61 receipts**, and the genuine Home Manager VM.
+`nix run --no-write-lock-file .#test -- all --workers 4 --jobs 12` took **472s**
+end-to-end, with 12 requested/effective core workers and four browser sandboxes
+overlapping. Core took 390.3s (40.8s before the core lifecycle; 348.1s file window).
+Browser took 395.1s (97.2s support realization, 8.3s definition publication,
+289.6s group-client window). Service took 69.4s including realization, with an
+18.6s guest evidence interval. These envelopes are not additive. Earlier focused
+runs prepared dependencies and static outputs; the first full attempt stopped
+on the superseded credential fixture, which then passed focused verification.
+
+The full-run content/mode SHA-256 is
+`598d311123ac51410e1197f4eebaf5167d62fad3aceab209d79e3d23ff472833`;
+only this evidence and the release summary were added after the run. The exact
+archive passed ordinary Linux x86_64 / Node 24.22.2 container smoke in **16.4s**
+(18.1s including artifact realization and prep). Native macOS verification is
+owner-deferred until publication. No live-provider or native Windows execution
+is claimed.
+
 ## Pi SDK 1.6.0 checkpoint (2026-11-22; verified)
 
 The four direct Pi pins and all eight coordinated resolved packages move from

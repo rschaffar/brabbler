@@ -1896,6 +1896,7 @@ function formatUsage(usage: {
 }
 
 function BashExecutionView({ message, sessionId }: { message: BashExecutionMessage; sessionId?: string }) {
+  const { t } = useI18n();
   const [fullOutput, setFullOutput] = useState<string | null>(null);
   const [loadingFull, setLoadingFull] = useState(false);
   const [fullError, setFullError] = useState<string | null>(null);
@@ -1969,6 +1970,11 @@ function BashExecutionView({ message, sessionId }: { message: BashExecutionMessa
             download full output
           </a>
           {fullError && <span style={{ marginLeft: 6, color: "var(--text-dim)", fontSize: 11 }}>({fullError})</span>}
+        </div>
+      )}
+      {message.truncated && !message.fullOutputPath && message.fullOutputError && (
+        <div style={{ padding: "4px 10px", fontSize: 11, marginTop: -1, color: "var(--text-dim)" }}>
+          {t("bashExecution.fullOutputUnavailable", { error: message.fullOutputError })}
         </div>
       )}
     </div>
