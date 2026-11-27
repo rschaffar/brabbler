@@ -20,7 +20,7 @@ async function fixture(t) {
   const previous = { dir: process.env.PI_CODING_AGENT_DIR, offline: process.env.PI_OFFLINE, fetch: globalThis.fetch };
   process.env.PI_CODING_AGENT_DIR = agent; process.env.PI_OFFLINE = "1";
   globalThis.fetch = async () => { throw new Error("No providers or MCP network in API metadata fixtures"); };
-  await writeFile(join(agent, "settings.json"), JSON.stringify({ cacheWarming: "off", enableInstallTelemetry: false }));
+  await writeFile(join(agent, "settings.json"), JSON.stringify({ cacheWarming: "off" }));
   const ids = new Set();
   t.after(async () => {
     for (const id of ids) await rpc.getRpcSession(id)?.shutdown();

@@ -23,7 +23,7 @@ test("retired local package actions preserve native settings and a warmed provid
   globalThis.fetch = async input => { requests.push(String(input)); throw new Error("Local package fixture must not use HTTP"); };
   try {
     await mkdir(agent); await mkdir(cwd); await mkdir(source);
-    await writeFile(join(agent, "settings.json"), JSON.stringify({ cacheWarming: "off", enableInstallTelemetry: false }));
+    await writeFile(join(agent, "settings.json"), JSON.stringify({ cacheWarming: "off" }));
     await writeFile(join(source, "package.json"), JSON.stringify({ name: "pi-listing-fixture", version: "1.0.0", pi: { extensions: ["provider.ts"] } }));
     await writeFile(join(source, "provider.ts"), `export default function(pi: any) {
       pi.registerProvider("local-package-listing-fixture", {

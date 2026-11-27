@@ -30,7 +30,7 @@ export function seedModelSpeedDefaults({ agentDir }) {
   const fixtures = {
     "settings.json": { defaultProvider: CODEX.provider, defaultModel: CODEX.modelId, defaultThinkingLevel: "low",
       enabledModels: [CODEX, API_MODEL].map(({ provider, modelId }) => `${provider}/${modelId}`),
-      cacheWarming: "off", retry: { enabled: false }, enableInstallTelemetry: false },
+      cacheWarming: "off", retry: { enabled: false } },
     "models.json": { providers: {
       [CODEX.provider]: { baseUrl: origin, models: [model(CODEX, "openai-codex-responses")] },
       [API_MODEL.provider]: { baseUrl: origin, models: [model(API_MODEL, "openai-responses")] },
