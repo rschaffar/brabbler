@@ -1,6 +1,6 @@
-import { accessSync, constants, realpathSync, statSync } from "node:fs";
+import { accessSync, constants, readFileSync, realpathSync, statSync } from "node:fs";
 import { posix } from "node:path";
-import { DefaultPackageManager, SettingsManager, loadSkills, type ResolvedPaths, type ResolvedResource, type Skill } from "@earendil-works/pi-coding-agent";
+import { DefaultPackageManager, SettingsManager, loadSkills, parseFrontmatter, type ResolvedPaths, type ResolvedResource, type Skill } from "@earendil-works/pi-coding-agent";
 import { readCatalogMetadata, type CatalogMetadataKind, type CatalogMetadataReadResult } from "./catalog-metadata";
 import { createSelectionIdentity, resolveSelection, selectionKey, type ResolvedSelection, type ScopedChoices, type SelectionContext, type SelectionEligibility, type SelectionIdentity, type SelectionObject } from "./selection";
 
@@ -74,6 +74,20 @@ function readable(path: string, directory = false): boolean {
     accessSync(path, constants.R_OK);
     return directory ? stat.isDirectory() : stat.isFile() || stat.isDirectory();
   } catch { return false; }
+}
+/** Repair hint for an admitted skill file the SDK skipped silently. Pi does not
+ * report frontmatter errors for standalone `.md` skills; reproduce only the
+ * public parser's message. Never decides admission. */
+function invalidSkillReason(path: string): string {
+  try {
+    if (!path.endsWith(".md") || !statSync(path).isFile()) return "";
+    const { frontmatter } = parseFrontmatter<Record<string, unknown>>(readFileSync(path, "utf8"));
+    const description = frontmatter.description;
+    return typeof description === "string" && description.trim() ? "" : " (frontmatter has no description)";
+  } catch (error) {
+    const first = error instanceof Error ? error.message.split("\n")[0].trim() : "";
+    return ` (invalid frontmatter${first ? `: ${first}` : ""}; quote values that contain ": ")`;
+  }
 }
 function freeze<T>(value: T): T {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
@@ -397,8 +411,16 @@ export async function buildResourceCatalog(input: CatalogInput): Promise<Catalog
     const known = validatedFiles.get(row.path);
     const own = known ? { skills: [known] }
       : loadSkills({ cwd: input.cwd, agentDir: input.context.agentDir, includeDefaults: false, skillPaths: [row.path] });
+    if (own.skills.length === 0) {
+      // Native Pi skips an entry that yields no valid skill (for example invalid
+      // frontmatter YAML or a missing description) and still starts. Mirror that:
+      // only this entry becomes unavailable, with a visible warning.
+      issue("invalid-skill-skipped", row.path,
+        `Pi loaded no valid skill from this entry; it is skipped${invalidSkillReason(row.path)}`, "warning");
+      row.ceiling.source = false; continue;
+    }
     if (own.skills.length !== 1) {
-      issue("unsupported-skill-entry", row.path, "Expected one validated skill entry; directory bundles/invalid entries require explicit native entries");
+      issue("unsupported-skill-entry", row.path, "Expected one validated skill entry; directory bundles require explicit native entries");
       row.ceiling.source = false; continue;
     }
     const skill = own.skills[0]; row.skill = skill;
