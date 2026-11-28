@@ -313,6 +313,16 @@
       "reason": "Reviewed route bodies and helpers: private FS/Git/SDK-session fixtures or controlled runtime doubles; no model startup, 5-second payload check or shared listener. Preserve internal races and existing command budgets."
     },
     {
+      "path": "app/api/sessions/dictation-model/route.test.mjs",
+      "lane": "N",
+      "reason": "Reviewed route body and settings helper: private mkdtemp PI_CODING_AGENT_DIR set before import and restored after; only that directory's settings file is written. No model, SDK session, listener or timers."
+    },
+    {
+      "path": "app/api/sessions/dictation-fix/route.test.mjs",
+      "lane": "N",
+      "reason": "Actual route and correction module loaded through the backend capability loader; registry, account/runtime construction, file-root policy and provider completion are in-memory doubles. Native effects are per-case private mkdtemp directory stats removed by t.after; no SDK session, model, network, listener or source writes."
+    },
+    {
       "path": "app/api/skills/content/route.test.mjs",
       "lane": "N",
       "reason": "Reviewed exact pinned SDK listing composition: private agent skill/FIFO/symlink fixtures exercise real filesystem authorization and reads. Awaited noExtensions loader reload never binds resources_discover; current private agent has no packages/settings and shared source cwd has no .pi/settings.json, so package source lists/extension paths are empty and project-trust writes/locks stay under the private agent. Allowed-root catalogue scans see no sessions and schedule no dirty index save. Eager SDK/Jiti registrations are process-local; runner disables Jiti disk caching. Awaited requests finish before root removal; no source-write repair, fixed port or native script worker is involved. Re-review if source settings/packages or fixture composition change; duration is advisory.",
@@ -2181,6 +2191,11 @@
       "path": "lib/session-title.test.mjs",
       "lane": "F",
       "reason": "Reviewed SDK-backed conversion/local parsing or fake-agent title stream; private files where used, no real model or 5-second check flow."
+    },
+    {
+      "path": "lib/dictation-fix.test.mjs",
+      "lane": "F",
+      "reason": "Actual correction/settings modules with an in-memory completion double; one per-case private mkdtemp settings file removed by t.after. Short owned abort timeout only; no SDK session, provider, network or listener."
     },
     {
       "path": "lib/session-tool-selection.test.mjs",

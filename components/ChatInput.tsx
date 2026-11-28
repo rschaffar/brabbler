@@ -89,6 +89,8 @@ interface Props {
   slashCommandsLoading?: boolean;
   onLoadSlashCommands?: () => Promise<SlashCommandInfo[]> | SlashCommandInfo[];
   onBuiltinCommand?: (message: string) => Promise<BuiltinSlashCommandResult>;
+  /** Returns the draft with speech-to-text errors corrected; never sends it. */
+  onFixDictation?: (text: string, signal?: AbortSignal) => Promise<string>;
   soundEnabled?: boolean;
   onSoundToggle?: () => void;
   onAudioUnlock?: () => void;
@@ -595,6 +597,7 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
   retryInfo, queuedMessages, inputHistory = [], onRecallQueue,
   slashCommands, slashCommandsLoading, onLoadSlashCommands,
   onBuiltinCommand,
+  onFixDictation,
   soundEnabled, onSoundToggle, onAudioUnlock,
   onPromptWithStreamingBehavior,
   draftKey,
@@ -628,6 +631,16 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
   const [historyMenuOpen, setHistoryMenuOpen] = useState(false);
   const [historyActiveIndex, setHistoryActiveIndex] = useState(0);
   const [builtinCommandPending, setBuiltinCommandPending] = useState(false);
+  // Each status belongs to one draft text; editing the draft hides it.
+  const [dictationFix, setDictationFix] = useState<
+    | { status: "pending"; forValue: string }
+    | { status: "unchanged"; forValue: string }
+    | { status: "stale"; forValue: string }
+    | { status: "applied"; forValue: string; original: string }
+    | { status: "error"; forValue: string; message: string }
+    | null
+  >(null);
+  const dictationAbortRef = useRef<AbortController | null>(null);
   const builtinCommandPendingRef = useRef(false);
   const [fileIndex, setFileIndex] = useState<{ cwd: string; entries: FileIndexEntry[]; truncated: boolean } | null>(null);
   const [fileIndexLoading, setFileIndexLoading] = useState(false);
@@ -899,6 +912,10 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
   }, []);
 
   const clearInput = useCallback(() => {
+    // A sent or cleared draft no longer wants its pending correction.
+    dictationAbortRef.current?.abort();
+    dictationAbortRef.current = null;
+    setDictationFix(null);
     valueRef.current = "";
     setValue("");
     setAtQuery(null);
@@ -1027,6 +1044,74 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
     return onSend(msg, attachedImages.length ? attachedImages : undefined);
   }), [work, value, attachedImages, isStreaming, modelSpeedChanging, runBuiltinCommand, onSend, clearInput, onAudioUnlock]);
 
+  // Replace the whole draft. insertText keeps the change on the browser's undo stack.
+  const replaceComposerText = useCallback((next: string) => {
+    const ta = textareaRef.current;
+    let inserted = false;
+    if (ta && !ta.disabled && !ta.readOnly) {
+      ta.focus({ preventScroll: true });
+      ta.setSelectionRange(0, ta.value.length);
+      try { inserted = document.execCommand?.("insertText", false, next) ?? false; } catch { inserted = false; }
+    }
+    if (!inserted || valueRef.current !== next) {
+      valueRef.current = next;
+      setValue(next);
+    }
+    setAtQuery(null);
+    requestAnimationFrame(() => {
+      if (!ta) return;
+      ta.style.height = "auto";
+      ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`;
+    });
+  }, []);
+
+  const handleFixDictation = useCallback(() => work.run(async () => {
+    if (!onFixDictation || dictationAbortRef.current) return;
+    const original = valueRef.current;
+    if (!original.trim()) return;
+    const controller = new AbortController();
+    dictationAbortRef.current = controller;
+    setDictationFix({ status: "pending", forValue: original });
+    try {
+      const fixed = await onFixDictation(original, controller.signal);
+      if (controller.signal.aborted) return;
+      if (valueRef.current !== original) {
+        setDictationFix({ status: "stale", forValue: valueRef.current });
+      } else if (fixed.trim() === original.trim()) {
+        setDictationFix({ status: "unchanged", forValue: original });
+      } else {
+        replaceComposerText(fixed);
+        setDictationFix({ status: "applied", forValue: fixed, original });
+      }
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setDictationFix({ status: "error", forValue: valueRef.current, message: error instanceof Error ? error.message : String(error) });
+    } finally {
+      if (dictationAbortRef.current === controller) dictationAbortRef.current = null;
+    }
+  }), [work, onFixDictation, replaceComposerText]);
+
+  const cancelDictationFix = useCallback(() => {
+    dictationAbortRef.current?.abort();
+    dictationAbortRef.current = null;
+    setDictationFix(null);
+  }, []);
+
+  const undoDictationFix = useCallback(() => {
+    if (dictationFix?.status === "applied" && valueRef.current === dictationFix.forValue) {
+      replaceComposerText(dictationFix.original);
+    }
+    setDictationFix(null);
+  }, [dictationFix, replaceComposerText]);
+
+  useEffect(() => () => dictationAbortRef.current?.abort(), []);
+  // Another chat's draft is not the text that was sent for correction.
+  useEffect(() => {
+    dictationAbortRef.current?.abort();
+    dictationAbortRef.current = null;
+    setDictationFix(null);
+  }, [draftKey]);
+
   const {
     skillDormancy,
     slashQuery,
@@ -1073,6 +1158,8 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
   const stackedComposer = stacksComposerLayout(compact, isMobile, isStreaming && Boolean(onSteer || onFollowUp));
   const hasInputText = Boolean(value.trim());
   const canQueueStreamingMessage = hasInputText || attachedImages.length > 0;
+  const dictationPending = dictationFix?.status === "pending";
+  const visibleDictationFix = dictationFix && (dictationPending || dictationFix.forValue === value) ? dictationFix : null;
   // Warn when images are attached but the selected model is known not to accept
   // image input (#584), including a resolved default. Unknown models stay silent.
   const showImageUnsupportedWarning = (
@@ -2298,6 +2385,37 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
             }}
           />
 
+          <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "flex-end", gap: 6, flexShrink: 0, alignSelf: stackedComposer ? "stretch" : "flex-end", minWidth: 0 }}>
+          {onFixDictation && !compact && (
+            <button
+              type="button"
+              onClick={handleFixDictation}
+              disabled={!hasInputText || dictationPending}
+              aria-label={t("chat.fixDictation")}
+              aria-busy={dictationPending || undefined}
+              title={dictationPending ? t("chat.fixDictationPending") : t("chat.fixDictationHint")}
+              style={{
+                flexShrink: 0,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                width: 32, height: 32, padding: 0,
+                background: "none",
+                border: "1px solid color-mix(in srgb, var(--border) 80%, transparent)",
+                borderRadius: 8,
+                color: hasInputText || dictationPending ? "var(--accent)" : "var(--text-dim)",
+                cursor: hasInputText && !dictationPending ? "pointer" : "not-allowed",
+                transition: "background 0.12s, color 0.12s",
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+                style={dictationPending ? { animation: "pulse 1.1s ease-in-out infinite" } : undefined}>
+                <path d="M3.5 20.5 14 10" />
+                <path d="M14 10l3-3" strokeWidth="3" />
+                <path d="M18 2.5v3M16.5 4h3" />
+                <path d="M8.5 3.5v2M7.5 4.5h2" />
+                <path d="M20 10.5v2M19 11.5h2" />
+              </svg>
+            </button>
+          )}
           {isStreaming ? (
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center", gap: 6, flexShrink: 0, alignSelf: "flex-end" }}>
               {onSteer && (
@@ -2378,7 +2496,46 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
             </button>
           )}
           </div>
+          </div>
         </div>
+
+        {visibleDictationFix && (
+          <div
+            role={visibleDictationFix.status === "error" || visibleDictationFix.status === "stale" ? "alert" : "status"}
+            className="text-xs px-2 py-1"
+            style={{
+              display: "flex", alignItems: "center", gap: 8, marginTop: 4, minWidth: 0,
+              color: visibleDictationFix.status === "error" || visibleDictationFix.status === "stale" ? "#ef4444" : "var(--text-muted)",
+            }}
+          >
+            <span style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+              {visibleDictationFix.status === "pending" ? t("chat.fixDictationPending")
+                : visibleDictationFix.status === "applied" ? t("chat.fixDictationApplied")
+                : visibleDictationFix.status === "unchanged" ? t("chat.fixDictationUnchanged")
+                : visibleDictationFix.status === "stale" ? t("chat.fixDictationStale")
+                : t("chat.fixDictationFailed", { error: visibleDictationFix.message })}
+            </span>
+            {(visibleDictationFix.status === "pending" || visibleDictationFix.status === "applied") && (
+              <button
+                type="button"
+                onClick={visibleDictationFix.status === "pending" ? cancelDictationFix : undoDictationFix}
+                style={{ flexShrink: 0, background: "none", border: "none", padding: 0, color: "var(--accent)", cursor: "pointer", fontSize: "inherit", textDecoration: "underline" }}
+              >
+                {visibleDictationFix.status === "pending" ? t("chat.cancel") : t("chat.fixDictationUndo")}
+              </button>
+            )}
+            {visibleDictationFix.status !== "pending" && visibleDictationFix.status !== "applied" && (
+              <button
+                type="button"
+                onClick={() => setDictationFix(null)}
+                aria-label={t("chat.fixDictationDismiss")}
+                style={{ flexShrink: 0, background: "none", border: "none", padding: "0 2px", color: "inherit", cursor: "pointer", opacity: 0.7, fontSize: 13, lineHeight: 1 }}
+              >
+                ×
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Bash mode status label */}
         {bashMode && (

@@ -82,6 +82,8 @@ app/api/
   sessions/[id]/state/route.ts    GET live wrapper state when the session is running
   sessions/[id]/auto-name/route.ts POST generate a session title
   sessions/title-model/route.ts      GET/PUT server-wide title model preference
+  sessions/dictation-fix/route.ts    POST correct a dictated composer draft (session or new draft)
+  sessions/dictation-model/route.ts  GET/PUT server-wide dictation fix model preference
   terminal/route.ts               POST create a terminal session
   terminal/[id]/route.ts          GET stream | POST input/resize | DELETE kill
   cwd/browse/route.ts             GET browse allowed cwd directories

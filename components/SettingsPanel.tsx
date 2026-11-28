@@ -95,6 +95,9 @@ export function GeneralSettings({ cwd, defaultsCwd = cwd, sessionId, onSessionRe
   const [titleModels, setTitleModels] = useState<Array<TitleModelSelection & { name: string }>>([]);
   const [titleModelSaving, setTitleModelSaving] = useState(false);
   const [titleModelError, setTitleModelError] = useState<string | null>(null);
+  const [dictationModel, setDictationModel] = useState<TitleModelSelection | null | undefined>(undefined);
+  const [dictationModelSaving, setDictationModelSaving] = useState(false);
+  const [dictationModelError, setDictationModelError] = useState<string | null>(null);
   const [thinkingExpanded, setThinkingExpanded] = useState(false);
   const [pushRegistering, setPushRegistering] = useState(false);
   const [pushStatus, setPushStatus] = useState<{ kind: "ok" | "error"; message: string } | null>(null);
@@ -177,6 +180,40 @@ export function GeneralSettings({ cwd, defaultsCwd = cwd, sessionId, onSessionRe
     }));
     return () => { cancelled = true; };
   }, [cwd, sessionId, observe]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void observe("general.dictationModel", fetch("/api/sessions/dictation-model")
+      .then(async (response) => {
+        const data = await response.json() as { model?: TitleModelSelection | null; error?: string };
+        if (!response.ok || data.model === undefined) throw new Error(data.error ?? `HTTP ${response.status}`);
+        if (!cancelled) setDictationModel(data.model);
+      })
+      .catch((cause) => {
+        if (!cancelled) setDictationModelError(cause instanceof Error ? cause.message : String(cause));
+      }));
+    return () => { cancelled = true; };
+  }, [observe]);
+
+  const updateDictationModel = task("general.updateDictationModel", async (model: TitleModelSelection | null) => {
+    if (dictationModelSaving) return;
+    setDictationModelSaving(true);
+    setDictationModelError(null);
+    try {
+      const response = await fetch("/api/sessions/dictation-model", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model }),
+      });
+      const data = await response.json() as { model?: TitleModelSelection | null; error?: string };
+      if (!response.ok || data.model === undefined) throw new Error(data.error ?? `HTTP ${response.status}`);
+      setDictationModel(data.model);
+    } catch (cause) {
+      setDictationModelError(cause instanceof Error ? cause.message : String(cause));
+    } finally {
+      setDictationModelSaving(false);
+    }
+  });
 
   const updateTitleModel = task("general.updateTitleModel", async (model: TitleModelSelection | null) => {
     if (titleModelSaving) return;
@@ -463,6 +500,33 @@ export function GeneralSettings({ cwd, defaultsCwd = cwd, sessionId, onSessionRe
           </select>
         </div>
         {titleModelError && <p role="alert" className="settings-general-error">{titleModelError}</p>}
+        <p className="settings-general-description">{t("settings.dictationModelDescription")}</p>
+        <div className="settings-shell-option">
+          <label htmlFor="settings-dictation-model">{t("settings.dictationModel")}</label>
+          <select
+            id="settings-dictation-model"
+            className="settings-title-language-select"
+            value={dictationModel ? JSON.stringify([dictationModel.provider, dictationModel.modelId]) : ""}
+            disabled={dictationModel === undefined || dictationModelSaving}
+            onChange={(event) => {
+              const selected = titleModels.find((entry) => JSON.stringify([entry.provider, entry.modelId]) === event.target.value);
+              void updateDictationModel(selected ? { provider: selected.provider, modelId: selected.modelId } : null);
+            }}
+          >
+            <option value="">{t("settings.dictationModelSession")}</option>
+            {dictationModel && !titleModels.some((entry) => entry.provider === dictationModel.provider && entry.modelId === dictationModel.modelId) && (
+              <option value={JSON.stringify([dictationModel.provider, dictationModel.modelId])} disabled>
+                {dictationModel.provider}/{dictationModel.modelId} ({t("settings.titleModelUnavailable")})
+              </option>
+            )}
+            {titleModels.map((entry) => (
+              <option key={JSON.stringify([entry.provider, entry.modelId])} value={JSON.stringify([entry.provider, entry.modelId])}>
+                {entry.provider} / {entry.name || entry.modelId}
+              </option>
+            ))}
+          </select>
+        </div>
+        {dictationModelError && <p role="alert" className="settings-general-error">{dictationModelError}</p>}
       </section>
 
       {shellSettings?.isWindows && (

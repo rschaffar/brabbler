@@ -168,6 +168,23 @@ test('actual title selection uses exact provider/model IDs and selected-session 
   assert.equal(f.requests.some(r => r.path.startsWith('/api/agent/')), false, 'title settings never set chat model or reload');
 });
 
+test('actual dictation model selection saves exact provider/model IDs independently of the title model', async t => {
+  const { f, graph: c, props, data } = await generalFixture(t);
+  data.dictation = { model: { provider: 'missing', modelId: 'old' } };
+  let model = { provider: 'two', modelId: 'shared:id' };
+  f.route('PUT', '/api/sessions/dictation-model', { body: () => ({ model }), reply: () => ({ data: { model } }) });
+  await f.mount(h(c.GeneralSettings, props));
+  const selector = f.node('#settings-dictation-model');
+  assert.equal(selector.options[0].textContent, 'Use session model');
+  assert.equal(selector.querySelector('option:disabled').textContent.includes('missing/old'), true, 'unavailable saved model stays visible');
+  await f.input(selector, JSON.stringify(['two', 'shared:id']));
+  assert.equal(selector.value, JSON.stringify(['two', 'shared:id']));
+  model = null; await f.input(selector, '');
+  assert.equal(selector.value, '');
+  assert.equal(f.node('#settings-title-model').value, '', 'title model unchanged');
+  assert.equal(f.requests.some(r => r.method === 'PUT' && r.path === '/api/sessions/title-model'), false);
+});
+
 test('actual General failed title save retains current selection; failed logout reaches real auth action and visible error', async t => {
   const { f, graph: c, props, data } = await generalFixture(t);
   data.title = { model: { provider: 'missing', modelId: 'old' } };
@@ -256,7 +273,7 @@ test('actual General has no divider rows, no appearance width controls, and no i
   const appearance = sections.find(n => n.querySelector('h3')?.textContent === 'Appearance');
   assert.equal(appearance.querySelector('#settings-chat-content-width') === null, true);
   assert.equal(f.view.container.querySelector('style') === null, true);
-  assert.equal(f.view.container.querySelectorAll('select').length, 3, 'only section and generated-title language/model selects');
+  assert.equal(f.view.container.querySelectorAll('select').length, 4, 'only section, generated-title language/model and dictation model selects');
 });
 
 
