@@ -8,6 +8,7 @@ export async function generalFixture(t, overrides = {}, { family = 'all', ...cap
     auth: { enabled: true },
     language: { language: 'auto' },
     title: { model: null },
+    dictation: { model: null },
     models: { modelList: [{ provider: 'one', id: 'shared:id', name: 'One' }, { provider: 'two', id: 'shared:id', name: 'Two' }] },
   };
   const props = {
@@ -20,6 +21,7 @@ export async function generalFixture(t, overrides = {}, { family = 'all', ...cap
   f.route('GET', '/api/tools/settings', { reply: () => ({ data: data.shell }) });
   f.route('GET', '/api/sessions/title-language', { reply: () => ({ data: data.language }) });
   f.route('GET', '/api/sessions/title-model', { reply: () => ({ data: data.title }) });
+  f.route('GET', '/api/sessions/dictation-model', { reply: () => ({ data: data.dictation }) });
   data.query = { cwd: '/project', sessionId: props.sessionId };
   f.route('GET', '/api/models', { query: () => data.query, reply: () => ({ data: data.models, ...(data.modelsGate ? { gate: data.modelsGate } : {}), ...(data.modelsBodyError ? { bodyError: data.modelsBodyError } : {}) }) });
   return { f, graph, props, data };

@@ -374,6 +374,7 @@ function useChatWindowView({ workObserver, session, sessionRunning, contextReloa
     handleCompact, handleSteer, handleFollowUp, handlePromptWithStreamingBehavior, handleAbortCompaction,
     handleRecallQueue,
     handleBuiltinSlashCommand,
+    handleFixDictation,
     handleToolPresetChange, handleNativeResourcesChange, handleThinkingLevelChange, handleModelSpeedChange, loadSlashCommands, followLiveOutput,
     loadContext, activeLeafId, scrollToBottom, scrollToMessage,
   } = state;
@@ -938,6 +939,7 @@ function useChatWindowView({ workObserver, session, sessionRunning, contextReloa
       slashCommandsLoading={slashCommandsLoading}
       onLoadSlashCommands={loadSlashCommands}
       onBuiltinCommand={handleBuiltinSlashCommand}
+      onFixDictation={session || isNew ? handleFixDictation : undefined}
       soundEnabled={soundEnabled}
       onSoundToggle={onSoundToggle}
       onAudioUnlock={unlockAudio}

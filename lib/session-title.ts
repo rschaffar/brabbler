@@ -113,7 +113,8 @@ export function buildTitleRequest(source: Agent, transcript: string, language: T
   };
 }
 
-function textOf(content: unknown): string {
+/** Plain text of message content; images become a placeholder. */
+export function textOf(content: unknown): string {
   if (typeof content === "string") return content;
   if (!Array.isArray(content)) return "";
   const parts: string[] = [];
@@ -133,7 +134,7 @@ function textOf(content: unknown): string {
   return text ? `${text}\n${marker}` : marker;
 }
 
-function clip(text: string, max: number): string {
+export function clip(text: string, max: number): string {
   const characters = Array.from(text);
   return characters.length <= max ? text : `${characters.slice(0, max).join("")}…`;
 }

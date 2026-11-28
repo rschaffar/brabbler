@@ -5,6 +5,13 @@ Implementation reference moved from `AGENTS.md`; repository-relative code paths 
 ### Generated session titles
 General Settings stores a server-wide optional title model beside the title language in `~/.pi/agent/brabbler/title-settings.json`. The default is the session model. A selected provider/model ID resolves through the active session's `ModelRuntime` so it uses that session's provider account, without switching the chat model; if it disappears, title generation errors rather than silently charging the chat model. The picker lists models visible for the selected session via `/api/models`.
 
+### Dictation fix
+The composer's magic-wand button (`ChatInput` `onFixDictation`) sends the current draft to `POST /api/sessions/dictation-fix` and replaces the draft with the result; it never sends the message. `lib/dictation-fix.ts` builds one tool-free, uncached request with the cheapest supported thinking level: fixed correction rules, the draft and, for an existing session, the newest user/assistant text within about 4,000 characters (tool traffic omitted). The rules keep meaning, language and `[dictated]` markers; the parser restores markers a model drops.
+
+General Settings stores an optional server-wide dictation model in `~/.pi/agent/brabbler/dictation-settings.json`. Like the title model it defaults to the session model and resolves through the session's `ModelRuntime` under a runtime-use lease, so it uses the session's provider accounts; an unavailable selected model is an error, never a silent fallback. A new chat without a session sends its cwd, displayed model and draft account selection (or the project's accounts); the route checks the allowed file roots and builds a runtime from global extensions only, so project-local extension providers are unavailable before the first message.
+
+The composer applies the result with `insertText` over the whole draft, so browser undo can restore the original; its Undo link does the same explicitly. A result is discarded when the draft changed while the request ran, and Cancel aborts the request.
+
 ### Model defaults for new sessions
 `GET /api/models` returns the effective shared defaults from native settings, including existing project precedence and thinking pins. `ChatWindow` uses them as suggestions for untouched new chats. Explicit browser model/thinking selections are applied atomically during AgentSession construction and saved with the conversation, not as new global defaults; ordinary native model/thinking mutations are session-only.
 

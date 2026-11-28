@@ -2,7 +2,7 @@ import '../lib/testing/client-native-boundary.fixture.mjs';
 import assert from "node:assert/strict";
 import test, { after, before, describe } from "node:test";
 import { act, createElement } from "react";
-import { composerFixture, inputText, click, exactQuery, exactHeaders } from "./composer.fixture.mjs";
+import { composerFixture, inputText, click, buttonWithText, exactQuery, exactHeaders } from "./composer.fixture.mjs";
 import { createJiti } from "jiti";
 
 describe("ChatInput fixture ownership", () => {
@@ -926,5 +926,101 @@ for (const [inputId, mobile] of [['legacy-desktop', false], ['legacy-mobile', tr
     // geometry remain in the installed browser. No persistence case is reopened.
   });
 }
+
+
+test('magic wand fixes the current draft in place, never sends it, and Undo restores the original', async t => {
+  const requests = [], sends = [];
+  let resolveFix;
+  const c = await mountedInput(t, {
+    onSend: (...args) => sends.push(args),
+    onFixDictation: (text, signal) => new Promise((resolve) => { requests.push({ text, signal }); resolveFix = resolve; }),
+  });
+  const wand = () => c.view.container.querySelector('button[aria-label="Fix dictation"]');
+  assert.equal(wand().disabled, true, 'an empty draft has nothing to fix');
+  await inputText(c.view, c.ta, '[dictated] fix the get commit tool');
+  assert.equal(wand().disabled, false);
+  await click(c.view, wand());
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].text, '[dictated] fix the get commit tool', 'exact untrimmed draft is corrected');
+  assert.equal(requests[0].signal instanceof AbortSignal, true);
+  assert.equal(wand().disabled, true, 'one correction at a time');
+  assert.equal(c.view.container.querySelector('[role="status"]').textContent.includes('Fixing dictation…'), true);
+  await act(async () => { resolveFix('[dictated] fix the git_commit tool'); await c.api.current.whenSettled(); });
+  assert.equal(c.ta.value, '[dictated] fix the git_commit tool');
+  assert.equal(c.view.container.querySelector('[role="status"]').textContent.includes('Dictation fixed.'), true);
+  assert.deepEqual(sends, [], 'the corrected draft is not sent');
+  await click(c.view, buttonWithText(c.view.container, 'Undo'));
+  assert.equal(c.ta.value, '[dictated] fix the get commit tool');
+  assert.equal(c.view.container.querySelector('[role="status"]'), null);
+});
+
+test('magic wand discards a late correction after the draft changed, and reports failures and no-ops', async t => {
+  let resolveFix, rejectFix;
+  const signals = [];
+  const c = await mountedInput(t, {
+    onFixDictation: (_text, signal) => new Promise((resolve, reject) => { signals.push(signal); resolveFix = resolve; rejectFix = reject; }),
+  });
+  const wand = () => c.view.container.querySelector('button[aria-label="Fix dictation"]');
+  await inputText(c.view, c.ta, 'first draft');
+  await click(c.view, wand());
+  await inputText(c.view, c.ta, 'first draft, edited meanwhile');
+  await act(async () => { resolveFix('corrected first draft'); await c.api.current.whenSettled(); });
+  assert.equal(c.ta.value, 'first draft, edited meanwhile', 'user edits win over a late correction');
+  assert.match(c.view.container.querySelector('[role="alert"]').textContent, /draft changed while it was being fixed/);
+
+  await click(c.view, wand());
+  await act(async () => { rejectFix(new Error('Dictation model fixture/m is unavailable')); await c.api.current.whenSettled(); });
+  assert.equal(c.ta.value, 'first draft, edited meanwhile');
+  assert.match(c.view.container.querySelector('[role="alert"]').textContent, /Could not fix dictation: Dictation model fixture\/m is unavailable/);
+
+  await click(c.view, wand());
+  await act(async () => { resolveFix('first draft, edited meanwhile'); await c.api.current.whenSettled(); });
+  assert.match(c.view.container.querySelector('[role="status"]').textContent, /No dictation errors found/);
+
+  await click(c.view, wand());
+  await click(c.view, buttonWithText(c.view.container, 'Cancel'));
+  assert.equal(signals.at(-1).aborted, true, 'Cancel aborts the request');
+  await act(async () => { resolveFix('ignored'); await c.api.current.whenSettled(); });
+  assert.equal(c.ta.value, 'first draft, edited meanwhile');
+  assert.equal(c.view.container.querySelector('[role="status"]'), null);
+});
+
+test('magic wand replaces the whole draft through the native editing command so browser undo keeps the original', async t => {
+  const commands = [];
+  const c = await mountedInput(t, { onFixDictation: async () => 'Corrected draft' }, { setup(window, f) {
+    // External editing port only: applies the exact edit real ChatInput requests.
+    // It proves selection and command, not the browser's undo stack itself.
+    const document = window.document;
+    const original = Object.getOwnPropertyDescriptor(document, 'execCommand');
+    f.release(() => { if (original) Object.defineProperty(document, 'execCommand', original); else delete document.execCommand; });
+    Object.defineProperty(document, 'execCommand', { configurable: true, writable: true,
+      value: function(command, showUI, text) {
+        return f.http.check(() => {
+          const editor = document.activeElement;
+          assert.equal(editor instanceof window.HTMLTextAreaElement, true, 'the actual textarea owns editing');
+          commands.push({ command, showUI, text, start: editor.selectionStart, end: editor.selectionEnd });
+          editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, 'end');
+          editor.dispatchEvent(new window.Event('input', { bubbles: true }));
+          return true;
+        });
+      },
+    });
+  } });
+  await inputText(c.view, c.ta, 'corected  draft');
+  await click(c.view, c.view.container.querySelector('button[aria-label="Fix dictation"]'));
+  await act(async () => { await c.api.current.whenSettled(); });
+  assert.deepEqual(commands, [{ command: 'insertText', showUI: false, text: 'Corrected draft', start: 0, end: 15 }]);
+  assert.equal(c.ta.value, 'Corrected draft');
+  assert.match(c.view.container.querySelector('[role="status"]').textContent, /Dictation fixed\./);
+});
+
+test('magic wand is absent without a correction owner and in the compact quote composer', async t => {
+  const c = await mountedInput(t, {});
+  assert.equal(c.view.container.querySelector('button[aria-label="Fix dictation"]'), null);
+  await c.update({ onFixDictation: async (text) => text, compact: true });
+  assert.equal(c.view.container.querySelector('button[aria-label="Fix dictation"]'), null);
+  await c.update({ compact: false });
+  assert.notEqual(c.view.container.querySelector('button[aria-label="Fix dictation"]'), null);
+});
 
 });

@@ -2227,6 +2227,29 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
     }
   }, [isCompacting, loadSession, setCompactionState]);
 
+  // Corrects a dictated draft without sending it; the composer owns applying the result.
+  const handleFixDictation = useCallback(async (text: string, signal?: AbortSignal): Promise<string> => {
+    const sid = sessionIdRef.current;
+    const body = sid ? { text, sessionId: sid } : {
+      text,
+      cwd: newSessionCwd ?? session?.cwd ?? "",
+      model: displayModel ?? null,
+      ...(newSessionAccountsRef.current ? { accounts: newSessionAccountsRef.current } : {}),
+    };
+    const response = await fetch("/api/sessions/dictation-fix", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      ...(signal ? { signal } : {}),
+    });
+    const result: unknown = await response.json().catch(() => null);
+    const record = result && typeof result === "object" ? result as { text?: unknown; error?: unknown } : {};
+    if (!response.ok || typeof record.text !== "string") {
+      throw new Error(typeof record.error === "string" ? record.error : `Dictation correction failed (HTTP ${response.status})`);
+    }
+    return record.text;
+  }, [newSessionCwd, session?.cwd, displayModel]);
+
   const loadModels = useCallback(async (signal?: AbortSignal) => {
     if (historyOnly) return;
     const requestVersion = ++modelsRequestVersionRef.current;
@@ -3129,6 +3152,7 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
     handleCompact, handleSteer, handleFollowUp, handlePromptWithStreamingBehavior, handleAbortCompaction,
     handleRecallQueue,
     handleBuiltinSlashCommand,
+    handleFixDictation,
     setNoticePaused: setPausedNoticeId,
     handleToolPresetChange, handleNativeResourcesChange, handleThinkingLevelChange, handleModelSpeedChange, loadTools, loadSlashCommands, setActiveLeafId, setData, setMessages, loadContext,
     scrollToBottom, followLiveOutput, scrollToMessage,
