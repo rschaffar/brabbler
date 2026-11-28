@@ -47,6 +47,7 @@ export async function terminalPanelFixture(t, { restored = false, online = true,
         '/api/tools/settings': { isWindows: false, powerShellEnabled: false },
         '/api/sessions/title-language': { language: 'auto' },
         '/api/sessions/title-model': { model: null },
+        '/api/sessions/dictation-model': { model: null },
       };
       if (Object.hasOwn(settings, url.pathname)) {
         assert.equal(request.closing, false);

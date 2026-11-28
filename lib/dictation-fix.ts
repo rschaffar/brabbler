@@ -90,10 +90,15 @@ export function buildDictationFixContext(text: string, conversation: string): Co
   };
 }
 
+/** Output cap: CJK and similar scripts can need about one token per character. */
+export function dictationMaxTokens(model: Pick<Model<Api>, "maxTokens">, text: string): number {
+  const wanted = Math.max(1024, Math.ceil(text.length * 1.5) + 512);
+  return model.maxTokens > 0 ? Math.min(wanted, model.maxTokens) : wanted;
+}
+
 export function buildDictationFixOptions(model: Model<Api>, text: string, base: Partial<SimpleStreamOptions> = {}): SimpleStreamOptions {
   const thinkingLevel = resolveTitleThinkingLevel(model);
-  // The answer is about as long as the input; leave room for markup changes.
-  const maxTokens = Math.min(16_384, Math.max(512, Math.ceil(text.length / 2) + 256));
+  const maxTokens = dictationMaxTokens(model, text);
   return {
     ...base,
     maxTokens,
@@ -124,6 +129,9 @@ export function parseDictationFix(raw: string, original: string): string {
   return value;
 }
 
+/** Configuration problem (no or unavailable model), not a provider failure. */
+export class DictationModelError extends Error {}
+
 export function resolveDictationModel(
   runtime: Pick<ModelRuntime, "getModel">,
   selection: DictationModelSelection | null,
@@ -132,14 +140,14 @@ export function resolveDictationModel(
   if (selection) {
     const selected = runtime.getModel(selection.provider, selection.modelId);
     if (!selected) {
-      throw new Error(`Dictation model ${selection.provider}/${selection.modelId} is unavailable. Choose another model in Settings → General.`);
+      throw new DictationModelError(`Dictation model ${selection.provider}/${selection.modelId} is unavailable. Choose another model in Settings → General.`);
     }
     return selected;
   }
-  if (!fallback) throw new Error("No model is selected for this session");
+  if (!fallback) throw new DictationModelError("No model is selected for this session");
   if ("api" in fallback) return fallback;
   const model = runtime.getModel(fallback.provider, fallback.modelId);
-  if (!model) throw new Error(`Model ${fallback.provider}/${fallback.modelId} is unavailable`);
+  if (!model) throw new DictationModelError(`Model ${fallback.provider}/${fallback.modelId} is unavailable`);
   return model;
 }
 
@@ -174,12 +182,16 @@ export function validateDictationText(value: unknown): string {
   return value;
 }
 
+/** Receives the normalized transcript context that agent stream functions require. */
+export type DictationComplete = (model: Model<Api>, context: ReturnType<typeof normalizeContext>, options: SimpleStreamOptions) => Promise<AssistantMessage>;
+
 /**
  * One-shot correction request: no tools, no cache, a fresh request session id.
- * The runtime resolves provider auth, so a session runtime keeps its accounts.
+ * `complete` owns provider auth: a session passes its agent's request pipeline,
+ * a new-chat draft its account-bound runtime.
  */
 export async function fixDictatedText(input: {
-  runtime: Pick<ModelRuntime, "completeSimple">;
+  complete: DictationComplete;
   model: Model<Api>;
   text: string;
   conversation?: string;
@@ -196,7 +208,7 @@ export async function fixDictatedText(input: {
   try {
     const context = buildDictationFixContext(text, input.conversation ?? "");
     const options = { ...buildDictationFixOptions(input.model, text, input.baseOptions), signal: controller.signal };
-    const message = await input.runtime.completeSimple(input.model, normalizeContext(context), options);
+    const message = await input.complete(input.model, normalizeContext(context), options);
     return resultFromAssistant(message, text, input.model);
   } catch (error) {
     if (controller.signal.aborted) throw new Error("Dictation correction was cancelled or timed out");

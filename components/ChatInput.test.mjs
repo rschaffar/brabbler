@@ -1014,6 +1014,34 @@ test('magic wand replaces the whole draft through the native editing command so 
   assert.match(c.view.container.querySelector('[role="status"]').textContent, /Dictation fixed\./);
 });
 
+test('sending or switching chats cancels a pending correction instead of applying it elsewhere', async t => {
+  const signals = [], sends = [];
+  let resolveFix;
+  const c = await mountedInput(t, {
+    draftKey: 'dictation-chat-A',
+    onSend: (...args) => sends.push(args),
+    onFixDictation: (_text, signal) => new Promise((resolve) => { signals.push(signal); resolveFix = resolve; }),
+  });
+  const wand = () => c.view.container.querySelector('button[aria-label="Fix dictation"]');
+  await inputText(c.view, c.ta, 'send me now');
+  await click(c.view, wand());
+  await c.f.key(c.ta, 'Enter');
+  assert.deepEqual(sends, [['send me now', undefined]]);
+  assert.equal(signals[0].aborted, true, 'send cancels the pending correction');
+  await act(async () => { resolveFix('late correction'); await c.api.current.whenSettled(); });
+  assert.equal(c.ta.value, '');
+  assert.equal(c.view.container.querySelector('[role="alert"], [role="status"]'), null, 'no stray notice after sending');
+
+  await inputText(c.view, c.ta, 'same text');
+  await click(c.view, wand());
+  await c.update({ draftKey: 'dictation-chat-B' });
+  assert.equal(signals[1].aborted, true, 'another chat cancels the pending correction');
+  await inputText(c.view, c.ta, 'same text');
+  await act(async () => { resolveFix('chat A correction'); await c.api.current.whenSettled(); });
+  assert.equal(c.ta.value, 'same text', "chat A's result never reaches chat B");
+  assert.equal(wand().disabled, false);
+});
+
 test('magic wand is absent without a correction owner and in the compact quote composer', async t => {
   const c = await mountedInput(t, {});
   assert.equal(c.view.container.querySelector('button[aria-label="Fix dictation"]'), null);

@@ -1,12 +1,19 @@
 import { stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { NextResponse } from "next/server";
-import type { AgentSession, ModelRuntime } from "@earendil-works/pi-coding-agent";
-import { prepareAccountModelRuntime } from "@/lib/account-model-runtime";
-import { buildDictationContext, fixDictatedText, resolveDictationModel, validateDictationText } from "@/lib/dictation-fix";
+import { createAgentSessionServices, getAgentDir, type AgentSession } from "@earendil-works/pi-coding-agent";
+import { createAccountModelRuntime } from "@/lib/account-model-runtime";
+import {
+  DictationModelError,
+  buildDictationContext,
+  fixDictatedText,
+  resolveDictationModel,
+  validateDictationText,
+  type DictationComplete,
+} from "@/lib/dictation-fix";
 import { isDictationModelSelection, readDictationModel } from "@/lib/dictation-settings";
 import { getAllowedFileRoots, isExistingFilePathAllowed } from "@/lib/file-access";
-import { createModelRuntimeWithExtensions } from "@/lib/model-runtime";
+import { projectTrustReloadOptions } from "@/lib/project-trust";
 import { getProjectAccounts, validateAccountSelection, type AccountSelection } from "@/lib/provider-accounts";
 import { hasJsonContentType, isApiRequestAllowed } from "@/lib/request-security";
 import { acquireModelRuntimeUse } from "@/lib/session-model-refresh";
@@ -23,7 +30,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Existing session: its runtime, accounts, model and recent conversation. */
+/** Existing session: its request pipeline, accounts, model and recent conversation. */
 async function fixInSession(sessionId: string, text: string, signal: AbortSignal) {
   const filePath = await resolveSessionPath(sessionId);
   if (!filePath) throw new RequestError("Session not found", 404);
@@ -35,8 +42,15 @@ async function fixInSession(sessionId: string, text: string, signal: AbortSignal
   const releaseRuntime = acquireModelRuntimeUse(inner.modelRuntime);
   try {
     const model = resolveDictationModel(inner.modelRuntime, readDictationModel(), agent.state.model);
+    // Same path as generated titles: the agent's stream function carries the
+    // session's provider hooks, retry/timeout settings and client identity.
+    const complete: DictationComplete = async (selected, context, options) => {
+      const apiKey = await agent.getApiKey?.(selected.provider);
+      const stream = await agent.streamFunction(selected, context, { ...options, ...(apiKey ? { apiKey } : {}) });
+      return stream.result();
+    };
     return await fixDictatedText({
-      runtime: inner.modelRuntime,
+      complete,
       model,
       text,
       conversation: buildDictationContext([...agent.state.messages]),
@@ -48,7 +62,7 @@ async function fixInSession(sessionId: string, text: string, signal: AbortSignal
   }
 }
 
-/** New-session draft: no conversation yet; the draft's model and account choice. */
+/** New-chat draft: no conversation yet; the draft's cwd, model and account choice. */
 async function fixInDraft(body: Record<string, unknown>, text: string, signal: AbortSignal) {
   if (typeof body.cwd !== "string" || !body.cwd) throw new RequestError("cwd or sessionId is required", 400);
   const cwd = resolve(body.cwd);
@@ -62,13 +76,20 @@ async function fixInDraft(body: Record<string, unknown>, text: string, signal: A
   if (body.accounts === undefined || body.accounts === null) accounts = await getProjectAccounts(cwd);
   else if (isRecord(body.accounts)) accounts = body.accounts as AccountSelection;
   else throw new RequestError("Invalid account selection", 400);
-  validateAccountSelection(accounts);
-  // Global extensions only: a draft must not run untrusted project extension code.
-  const runtime: ModelRuntime = await createModelRuntimeWithExtensions(
-    Object.keys(accounts).length ? prepareAccountModelRuntime(accounts) : undefined,
-  );
+  try { validateAccountSelection(accounts); } catch (error) { throw new RequestError((error as Error).message, 400); }
+  // Same runtime composition as /api/models for this cwd, so every model the
+  // picker offers resolves here; project extensions load only when trusted.
+  const agentDir = getAgentDir();
+  const trustReloadOptions = projectTrustReloadOptions(cwd, agentDir);
+  const modelRuntime = Object.keys(accounts).length ? await createAccountModelRuntime(accounts, { agentDir }) : undefined;
+  const { modelRuntime: runtime } = await createAgentSessionServices({
+    cwd,
+    agentDir,
+    ...(modelRuntime ? { modelRuntime } : {}),
+    ...(trustReloadOptions ? { resourceLoaderReloadOptions: trustReloadOptions } : {}),
+  });
   const model = resolveDictationModel(runtime, readDictationModel(), body.model as { provider: string; modelId: string } | null | undefined);
-  return fixDictatedText({ runtime, model, text, signal });
+  return fixDictatedText({ complete: (selected, context, options) => runtime.completeSimple(selected, context, options), model, text, signal });
 }
 
 export async function POST(req: Request) {
@@ -84,9 +105,7 @@ export async function POST(req: Request) {
       : await fixInDraft(body, text, req.signal);
     return NextResponse.json(result);
   } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : String(error) },
-      { status: error instanceof RequestError ? error.status : 500 },
-    );
+    const status = error instanceof RequestError ? error.status : error instanceof DictationModelError ? 409 : 500;
+    return NextResponse.json({ error: error instanceof Error ? error.message : String(error) }, { status });
   }
 }

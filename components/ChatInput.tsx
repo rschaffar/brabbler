@@ -912,6 +912,10 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
   }, []);
 
   const clearInput = useCallback(() => {
+    // A sent or cleared draft no longer wants its pending correction.
+    dictationAbortRef.current?.abort();
+    dictationAbortRef.current = null;
+    setDictationFix(null);
     valueRef.current = "";
     setValue("");
     setAtQuery(null);
@@ -1073,7 +1077,7 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
       if (controller.signal.aborted) return;
       if (valueRef.current !== original) {
         setDictationFix({ status: "stale", forValue: valueRef.current });
-      } else if (fixed === original) {
+      } else if (fixed.trim() === original.trim()) {
         setDictationFix({ status: "unchanged", forValue: original });
       } else {
         replaceComposerText(fixed);
@@ -1101,6 +1105,12 @@ export const ChatInput = memo(forwardRef<ChatInputHandle, Props>(function ChatIn
   }, [dictationFix, replaceComposerText]);
 
   useEffect(() => () => dictationAbortRef.current?.abort(), []);
+  // Another chat's draft is not the text that was sent for correction.
+  useEffect(() => {
+    dictationAbortRef.current?.abort();
+    dictationAbortRef.current = null;
+    setDictationFix(null);
+  }, [draftKey]);
 
   const {
     skillDormancy,
