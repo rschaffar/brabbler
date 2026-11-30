@@ -1388,7 +1388,16 @@ pre, code {
   min-width: 100%;
   font-size: calc(13px + var(--chat-font-size-offset, 0px));
 }
-.markdown-table-wrap > table { width: max-content; }
+/* Let the browser size columns by content instead of laying out unwrapped text. */
+.markdown-table-wrap > table {
+  width: 100%;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.markdown-table-wrap :is(th, td) {
+  /* Scroll locally if even the minimum readable columns do not fit. */
+  min-width: calc(4ch + 20px);
+}
 .markdown-body th, .markdown-body td {
   border: 0;
   border-bottom: 1px solid var(--border);
