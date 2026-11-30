@@ -114,6 +114,8 @@ const gitProject = join(agentDir, "git-project");
 const targetWorktree = join(agentDir, "git-target-worktree");
 const text = (i) => `E2E message ${String(i).padStart(4, "0")}`;
 const ids = (start, end) => Array.from({ length: end - start }, (_, i) => `e${start + i}`);
+const longTableIdentifier = "UnbrokenTableIdentifier".repeat(16);
+const manyTableColumns = Array.from({ length: 12 }, (_, i) => `Col ${i + 1}`);
 
 function message(id, parentId, role, content) {
   // Native SDK context accounting requires usage on every assistant, including
@@ -207,7 +209,13 @@ let nativeToolsFixture;
         + "## E2E reading position\n\n"
         + "E2E answer paragraph.\n\n".repeat(20)
         + (overflowFiles.length ? "\n\n" + overflowFiles.map((path, i) => `[Overflow tab ${i}](${path})`).join(" · ") : "")
-        + (group === "markdown" ? "\n\n999. Upstream wide marker\n1000. Upstream wide continuation\n" : ""),
+        + (group === "markdown" ? [
+          "", "", "999. Upstream wide marker", "1000. Upstream wide continuation", "",
+          "| Status | Table details |", "| --- | --- |",
+          `| OK | A long description should get more room than a short status. The identifier \`${longTableIdentifier}\` should wrap without changing its text. |`, "",
+          `| ${manyTableColumns.join(" | ")} |`, `| ${manyTableColumns.map(() => "---").join(" | ")} |`,
+          `| ${manyTableColumns.map(() => "OK").join(" | ")} |`, "",
+        ].join("\n") : ""),
       },
     ]),
   ];
@@ -783,6 +791,35 @@ let nativeToolsFixture;
       assert.equal(marker.digits, "4");
       assert.equal(marker.start, 999);
       assert.ok(marker.padding >= marker.font * 3, JSON.stringify(marker));
+      await stage(`markdown/${inputId}/table-width`, async () => {
+        const table = page.getByRole("table").filter({ has: page.getByRole("columnheader", { name: "Table details" }) });
+        const geometry = await table.evaluate((el) => {
+          const wrap = el.parentElement;
+          const chat = el.closest("[data-chat-message-column]");
+          const [status, details] = el.tHead.rows[0].cells;
+          const code = el.querySelector("code");
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          return { wrapperWidth: wrap.getBoundingClientRect().width, chatWidth: chat.getBoundingClientRect().width,
+            available: wrap.clientWidth, scrollWidth: wrap.scrollWidth,
+            status: status.getBoundingClientRect().width, details: details.getBoundingClientRect().width,
+            identifier: code.textContent, codeLines: range.getClientRects().length };
+        });
+        assert.ok(geometry.wrapperWidth <= geometry.chatWidth + 1);
+        assert.ok(geometry.scrollWidth <= geometry.available + 1, "Prose and inline code fit the table without scrolling");
+        assert.ok(geometry.details > geometry.status, "The prose column gets more room than the status column");
+        assert.equal(geometry.identifier, longTableIdentifier);
+        assert.ok(geometry.codeLines > 1, "An unbroken identifier wraps across lines");
+        if (inputId === "legacy-mobile") {
+          const wideTable = page.getByRole("table").filter({ has: page.getByRole("columnheader", { name: "Col 12" }) });
+          assert.equal(await wideTable.evaluate((el) => {
+            const wrap = el.parentElement;
+            wrap.scrollLeft = wrap.scrollWidth;
+            return wrap.scrollLeft > 0 && el.tHead.rows[0].cells[11].getBoundingClientRect().right <= wrap.getBoundingClientRect().right;
+          }), true, "Many columns remain reachable by scrolling only the table");
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        }
+      });
       await stage(`markdown/${inputId}/preview-natural-polls`, async () => { await checkMarkdownPreview(page, markdownFile); });
       await stage(`markdown/${inputId}/line-links`, async () => { await checkFileLineLinks(page, base, fileLineFixtures); });
       await stage(`markdown/${inputId}/workspace`, async () => { await checkFileWorkspace(page, base, fileLineFixtures, artifacts); });
