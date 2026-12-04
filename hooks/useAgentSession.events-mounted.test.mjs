@@ -93,10 +93,13 @@ test("mounted warm stream: Strict replay leaves one current source and rejects r
 
 test("mounted maintenance: connected receipt body remains owned after unmount through its actual handler", options, async t => {
   const f = await sessionFixture(t);
+  f.record(f.savedId).leaf = "live-leaf";
   await f.mount(f.existingOptions());
+  assert.equal(f.current.activeLeafId, "live-leaf");
   const receipt = f.hold(request => request.path === `/api/sessions/${f.savedId}/context`);
   await f.connect(activeSources(f)[0]);
   await receipt.entered.promise;
+  assert.equal(receipt.request.query.get("ancestorId"), "live-leaf");
   const outgoing = f.maintenanceHandle;
   let complete = false;
   const joining = await f.start("actual receipt maintenance join", () => outgoing().then(() => { complete = true; }));
