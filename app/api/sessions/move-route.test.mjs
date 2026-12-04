@@ -65,8 +65,10 @@ test("move persists a nested family, repairs an external fork and refreshes path
   const before = await listAllSessions({ force: true });
   assert.equal(before.find((session) => session.id === `${id}-grand`)?.relation?.parentSessionId, `${id}-child`);
   assert.equal((await request(id, oldCwd)).status, 409);
-  const collisionPath = join(dirname(SessionManager.create(newCwd).getSessionFile()), basename(rootPath));
-  await writeFile(collisionPath, "other session\n");
+  const destinationStore = SessionManager.create(newCwd).getSessionDir();
+  const collisionPath = join(destinationStore, basename(rootPath));
+  await mkdir(destinationStore, { recursive: true });
+  await writeFile(collisionPath, "other session\n", { flag: "wx" });
   assert.equal((await request(id, newCwd)).status, 409);
   assert.match(await readFile(rootPath, "utf8"), /Keep this transcript/);
   await unlink(collisionPath);
