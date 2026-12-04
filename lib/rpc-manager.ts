@@ -14,7 +14,7 @@ import { createBtwSourceExtension } from "./btw-source-extension";
 import { existsSync, realpathSync } from "fs";
 import { recordRunStart, recordRunSettlement } from "./session-run-recovery";
 import { readActivityReview, recordActivityCompletion } from "./activity-review-server";
-import { resolve } from "path";
+import { dirname, resolve } from "path";
 import { validateAgentImages } from "./image-attachments";
 import { getProjectAccounts, validateAccountSelection, type AccountSelection } from "./provider-accounts";
 import { createAccountModelRuntime } from "./account-model-runtime";
@@ -1698,7 +1698,7 @@ export class AgentSessionWrapper {
           throw new Error("Cannot navigate while a shell command is running");
         }
         const result = await this.inner.navigateTree(command.targetId as string, {});
-        return { cancelled: result.cancelled };
+        return result.cancelled ? { cancelled: true } : { cancelled: false, leafId: this.inner.sessionManager.getLeafId() };
       }
 
       case "set_model_speed": {
@@ -3340,7 +3340,9 @@ async function startRpcSessionInternal(
     if (retirement) await retirement;
     let sessionManager: SessionManager;
     if (sessionFile) {
-      sessionManager = SessionManager.open(sessionFile, undefined);
+      // Pi 1.8 defaults descendants to the cwd's directory, not the opened
+      // file's. Keep Brabbler forks, clones and BTW children beside their source.
+      sessionManager = SessionManager.open(sessionFile, dirname(sessionFile));
     } else {
       if (!cwd) throw new Error("cwd is required for a new session");
       sessionManager = SessionManager.create(cwd, undefined);

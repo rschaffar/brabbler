@@ -41,8 +41,8 @@ export async function GET(
     // Receipt reconnects may follow a growing branch, but never a different
     // browser's navigation to a sibling branch. Check the full raw ancestry,
     // not the bounded visible page (which may no longer contain the anchor).
-    const contextLeafId = before ?? leafId ?? (ancestorId ? sm.getLeafId() : undefined);
-    if (ancestorId && !sm.getBranch(contextLeafId ?? undefined).some((entry) => entry.id === ancestorId)) {
+    const contextLeafId = before ?? leafId ?? sm.getLeafId();
+    if (ancestorId && (contextLeafId === null || !sm.getBranch(contextLeafId).some((entry) => entry.id === ancestorId))) {
       return NextResponse.json({ error: "Branch changed" }, { status: 409 });
     }
     // `before` is the oldest entry already on the client; fetch its ancestors

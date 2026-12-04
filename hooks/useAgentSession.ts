@@ -83,6 +83,11 @@ export interface SessionData {
   possibleInterruptedRun?: { runId: string; startedAt: string } | null;
 }
 
+type NavigationResult = { cancelled: true } | { cancelled: false; leafId: string | null };
+function navigationAcknowledged(result: NavigationResult | null | undefined): result is Extract<NavigationResult, { cancelled: false }> {
+  return result?.cancelled === false && (result.leafId === null || typeof result.leafId === "string");
+}
+
 interface AgentEvent {
   type: string;
   [key: string]: unknown;
@@ -666,7 +671,7 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
     pendingScrollToBottomRef.current = true;
   }, [messages, entryIds, retentionCheck, setTranscript]);
 
-  const loadSession = useCallback(async (sid: string, showLoading = false, includeState = false, options?: { force?: boolean; fresh?: boolean; confirmedIdle?: boolean }, shouldApply?: () => boolean) => {
+  const loadSession = useCallback(async (sid: string, showLoading = false, includeState = false, options?: { force?: boolean; fresh?: boolean; confirmedIdle?: boolean; navigationLeaf?: string | null }, shouldApply?: () => boolean) => {
     const selectionVersionAtRead = modelSelectionVersionRef.current;
     // Single-flight: concurrent reads for the same session (mount + SSE settle +
     // reconcile) share one request unless the caller asks for a fresh read.
@@ -709,6 +714,8 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
       if ((shouldApply && !shouldApply()) || branchViewRevisionRef.current !== viewRevisionAtRead
         || modelSelectionVersionRef.current !== selectionVersionAtRead) return "superseded";
       if (sessionIdRef.current !== sid) return null;
+      const navigationRead = options?.navigationLeaf !== undefined;
+      if (navigationRead && d.leafId !== options?.navigationLeaf) return "superseded";
       // Freshness check: when the disk snapshot is unchanged (same opaque
       // revision), keep any history the user already paged in instead of
       // collapsing back to the fresh 50-entry window. The state hooks then
@@ -741,7 +748,9 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
           }), oldestEntryId: older.context.oldestEntryId, hasMore: older.context.hasMore };
         }
       }
-      const preserveWindow = revisionUnchanged || preserveReader;
+      // An unchanged live revision can still follow a different local preview.
+      // Never retain preview messages as extras of an acknowledged navigation.
+      const preserveWindow = !navigationRead && (revisionUnchanged || preserveReader);
       const keepUnpersisted = !options?.confirmedIdle && (rpcPromptPendingRef.current || sdkAgentActiveRef.current);
       const reader = preserveWindow ? mergeCanonicalTranscript({ messages: messagesRef.current, entryIds: entryIdsRef.current }, canonical, keepUnpersisted) : null;
       const persistedMessages = canonical.messages;
@@ -813,7 +822,7 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
       setPossibleInterruptedRun(d.possibleInterruptedRun ?? null);
       messagesLoaded = true;
       if (showLoading) setLoading(false);
-      if (!includeState) return null;
+      if (!includeState) return navigationRead ? true : null;
 
       try {
         const stateRes = await fetch(`/api/sessions/${encodeURIComponent(sid)}/state`);
@@ -859,10 +868,11 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
     const viewLeaf = activeLeafIdRef.current;
     const viewRevision = branchViewRevisionRef.current;
     const minimumTimestamp = messagesRef.current.find((message) => Number.isFinite(message.timestamp))?.timestamp ?? -Infinity;
-    if (viewLeaf !== (dataRef.current?.leafId ?? null)) return;
+    // A null leaf supplies no ancestry anchor. A regular canonical read can
+    // advance it, but a receipt-only read must not follow another tab's branch.
+    if (!viewLeaf || viewLeaf !== dataRef.current?.leafId) return;
     try {
-      const params = new URLSearchParams({ deferThinking: "1", deferMedia: "1" });
-      if (viewLeaf) params.set("ancestorId", viewLeaf);
+      const params = new URLSearchParams({ deferThinking: "1", deferMedia: "1", ancestorId: viewLeaf });
       if (receiptEntry) params.set("leafId", receiptEntry.id);
       const response = await fetch(`/api/sessions/${encodeURIComponent(sid)}/context?${params}`);
       if (!response.ok) return;
@@ -2039,18 +2049,18 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
     if (bashRunningRef.current) return false;
     const sid = sessionIdRef.current;
     if (!sid) return false;
-    branchViewRevisionRef.current += 1;
+    const revision = ++branchViewRevisionRef.current;
+    const current = () => sessionHookMountedRef.current && sessionIdRef.current === sid && branchViewRevisionRef.current === revision;
     transcriptRevisionRef.current += 1;
     pendingHistoryReadsRef.current += 1;
     try {
-      const result = await sendAgentCommand<{ cancelled?: boolean }>(sid, {
+      const result = await sendAgentCommand<NavigationResult>(sid, {
         type: "navigate_tree",
         targetId: entryId,
       });
-      if (result?.cancelled || sessionIdRef.current !== sid) return false;
-      loadFlightsRef.current.delete(sid);
-      await loadSession(sid, true);
-      return sessionIdRef.current === sid;
+      if (!navigationAcknowledged(result) || !current()) return false;
+      const applied = await loadSession(sid, true, false, { navigationLeaf: result.leafId }, current);
+      return applied === true && current();
     } catch (e) {
       console.error("Failed to navigate:", e);
       return false;
@@ -2061,24 +2071,29 @@ export function useAgentSession(opts: UseAgentSessionOptions) {
 
   const handleLeafChange = useCallback(async (leafId: string | null) => {
     if (bashRunningRef.current) return;
-    branchViewRevisionRef.current += 1;
+    const revision = ++branchViewRevisionRef.current;
     setActiveLeafId(leafId);
     activeLeafIdRef.current = leafId;
     const sid = sessionIdRef.current;
     if (!sid) return;
+    const current = () => sessionHookMountedRef.current && sessionIdRef.current === sid && branchViewRevisionRef.current === revision;
     pendingHistoryReadsRef.current += 1;
     try {
       await loadContext(sid, leafId);
-      if (leafId && sessionIdRef.current === sid && activeLeafIdRef.current === leafId) {
-        const result = await sendAgentCommand<{ cancelled?: boolean }>(sid, { type: "navigate_tree", targetId: leafId }).catch(() => null);
-        if (result && !result.cancelled && sessionIdRef.current === sid && activeLeafIdRef.current === leafId) {
-          setData((current) => current ? { ...current, leafId } : current);
+      if (leafId && current() && activeLeafIdRef.current === leafId) {
+        const result = await sendAgentCommand<NavigationResult>(sid, { type: "navigate_tree", targetId: leafId }).catch(() => null);
+        if (!navigationAcknowledged(result) || !current() || activeLeafIdRef.current !== leafId) return;
+        if (result.leafId !== leafId) {
+          // Pi can move a user/custom selection to its parent, including null.
+          await loadSession(sid, true, false, { navigationLeaf: result.leafId }, current);
+        } else {
+          setData(previous => previous?.sessionId === sid ? { ...previous, leafId } : previous);
         }
       }
     } finally {
       pendingHistoryReadsRef.current -= 1;
     }
-  }, [loadContext]);
+  }, [loadContext, loadSession]);
 
   const handleSessionAccountChange = useCallback(async (provider: string, accountId: string | null, selection: Record<string, string>) => {
     // The eager request already captured its account snapshot. Apply this

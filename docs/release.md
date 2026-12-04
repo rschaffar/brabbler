@@ -9,7 +9,7 @@ this is not an upstream release.
 - Repository selected by the owner: `https://github.com/rschaffar/brabbler`.
   Selection/local remote configuration does not create or remotely verify it.
 - Initial Brabbler version: **0.1.0**; Pi SDK compatibility is recorded separately
-  as **1.7.0**, including the guarded downstream policies below.
+  as **1.8.0**, including the guarded downstream policies below.
 - The root manifest remains `private: true`. No npm registry publication or
   package-name ownership is assumed. There is no automatic update query,
   release-upload job or demo deployment.
@@ -92,7 +92,7 @@ need separate review/authorization.
 The modular SDK retains the existing exact-byte child-environment patch.
 The application and SDK both pin modular Undici **8.12.4** without a downstream
 override.
-The 1.7.0 manifest, twelve child-environment targets/helper and complete 90-entry
+The 1.8.0 manifest, twelve child-environment targets/helper and complete 92-entry
 standalone inventory are fingerprinted from actual upstream bytes. The
 owner-approved exclusion of the standalone `dist/bundle/` tree and its own `pi` CLI link remains the support
 boundary for Brabbler-owned installations, with a refreshed exact inventory. It is
