@@ -217,18 +217,46 @@ for (const busy of ["prompt", "bash", "compaction"]) test(`fork: first-user exac
   if (bash) await f.finish(bash, () => bashGate.resolve(ok({})));
 });
 
-for (const cancelled of [false, true]) test(`navigation: exact first-user target, fresh canonical reload and cancellation ${cancelled}`, options, async t => {
-  const f = await sessionFixture(t);
+for (const outcome of ["applied", "cancelled", "different-leaf"]) test(`navigation: exact first-user target, canonical reload and ${outcome}`, options, async t => {
+  const f = await sessionFixture(t), row = f.record(f.savedId);
+  row.leaf = "first-user";
   await f.mountReady(f.existingOptions());
   const gate = f.hold(command("navigate_tree")); let result;
   const before = f.requests.filter(detail).length;
   const operation = await f.start("navigate before first user", async value => { result = await value.handleNavigate("first-user"); });
   await gate.entered.promise;
   assert.deepEqual(gate.request.body, { type: "navigate_tree", targetId: "first-user" });
-  await f.finish(operation, () => gate.resolve(ok({ cancelled })));
-  assert.equal(result, !cancelled);
-  assert.equal(f.requests.filter(detail).length, before + (cancelled ? 0 : 1));
+  if (outcome === "applied") {
+    row.leaf = null; row.messages = []; row.entryIds = []; row.revision++;
+  }
+  await f.finish(operation, () => gate.resolve(ok(outcome === "cancelled" ? { cancelled: true } : { cancelled: false, leafId: null })));
+  assert.equal(result, outcome === "applied");
+  assert.equal(f.requests.filter(detail).length, before + (outcome === "cancelled" ? 0 : 1));
   assert.equal(f.requests.filter(detail).slice(before).every(request => !request.query.has("force")), true);
+  if (outcome === "applied") {
+    assert.equal(f.current.activeLeafId, null);
+    assert.deepEqual(f.current.entryIds, []);
+  }
+});
+
+test("branch selection replaces its preview with the SDK's acknowledged parent", options, async t => {
+  const f = await sessionFixture(t), row = f.record(f.savedId);
+  row.leaf = "user-parent";
+  await f.mountReady(f.existingOptions());
+  const preview = f.hold(request => request.path.endsWith("/context") && request.query.get("leafId") === "user-leaf");
+  const gate = f.hold(command("navigate_tree"));
+  const work = await f.start("select a user leaf", () => f.leafChange("user-leaf"));
+  await preview.entered.promise;
+  await f.deliver(preview, { context: { ...f.snapshot(f.savedId).context, entryIds: ["user-leaf"],
+    messages: [{ role: "user", content: "Excluded from the acknowledged branch", timestamp: 2 }] } });
+  await gate.entered.promise;
+  assert.equal(f.current.activeLeafId, "user-leaf");
+  assert.deepEqual(f.current.entryIds, ["user-leaf"]);
+  // The target's parent is already the live leaf, so the revision is unchanged.
+  await f.finish(work, () => gate.resolve(ok({ cancelled: false, leafId: "user-parent" })));
+  assert.equal(f.current.activeLeafId, "user-parent");
+  assert.equal(f.current.data.leafId, "user-parent");
+  assert.deepEqual(f.current.entryIds, []);
 });
 
 for (const busy of ["idle", "prompt", "bash"]) test(`clone: current branch leaf and independent callback; ${busy} guard`, options, async t => {

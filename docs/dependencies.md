@@ -7,6 +7,31 @@ Lockfile changes also require updating `nix/npm-deps.nix`. Nix realizes matching
 built dependencies automatically for packages and acceptance. Writable manual-development
 shells still enforce their checkout dependency marker; never bypass it.
 
+## Pi SDK 1.8.0 checkpoint (2026-12-04)
+
+The four direct Pi pins and all eight coordinated packages move from **1.7.0**
+to **1.8.0**. Pi updates cross-spawn to **7.1.2** and minimatch to **11.0.9**;
+Undici, TypeBox, Node, native PTY and the independent demo lock are unchanged.
+The runtime-only registry audit no longer reports the affected cross-spawn,
+minimatch or dependent Pi packages. It still reports a pre-existing high finding
+in transitive DOMPurify. The full graph also retains seven moderate findings in
+the TypeScript-ESLint minimatch chain. This is not whole-artifact security clearance.
+
+The twelve-target child-environment patch preserves Pi's new Git Bash command
+transport and the standalone exclusion covers **92** entries. Both MCP guards
+move to exact 1.8.0. The native legacy/stateless paths retain the admitted
+environment and no-OAuth policy. On retirement, the transport rejects late
+requests without throwing through Pi's subscription abort handler.
+See [SDK installation policy](sdk-command-environment.md) and [native tools](native-session-tools.md).
+
+Pi keeps session format v3 but defers creating the session directory until
+first write. Brabbler prepares it for setup-only sessions, subagents and moves;
+reopened sessions keep placing descendants alongside the source transcript.
+The browser follows the SDK's acknowledged branch, including an empty branch
+when editing a root user message. Custom `models.json` entries for OpenRouter's chat-completions image API must
+rename `openrouter-images` to `openrouter-chat-images`. Pi migrates saved model
+catalogs, not custom definitions. Brabbler's native Code-mode still disables model tools.
+
 ## Maintenance refresh (2026-11-16; verified)
 
 Root/demo update ESLint **10.14.0 → 10.15.0** and PostCSS **8.5.32 → 8.5.33**.

@@ -12,7 +12,7 @@ consumed. Removing browser SSH does not remove this command-secret protection.
 ## Installation and verification
 
 `bin/sdk-command-env-payload.js` pins the public `@earendil-works/pi-coding-agent`
-**1.7.0** manifest and all twelve target modules by SHA-256, with original and
+**1.8.0** manifest and all twelve target modules by SHA-256, with original and
 patched hashes and exact replacement recipes. It contains only patch snippets,
 not vendored SDK modules. Its self-contained ESM helper is installed at
 `dist/utils/brabbler-command-env.js` inside the SDK and imports no application code.
@@ -48,8 +48,8 @@ so a recipe change invalidates that dependency output. Runtime/core and the
 application builder consume the same output. Patching only the application's
 private build copy is insufficient. Normal npm postinstall invokes the same
 applicator before retaining `prepare-terminal.js`. `bin/` is already shipped in
-the npm allowlist. No new dependency, version bump, fork or lock change is part
-of this patch.
+the npm allowlist. The patch adds no dependency and does not replace Pi with a
+fork.
 
 Both flags accept an optional explicit `--sdk-root /absolute/install/root` for
 owned-installation tooling and private tests. Startup does not accept a
@@ -106,16 +106,16 @@ hygiene, not isolation; a successful check is not a whole-SDK sandbox certificat
 The patch adds import lines to distributed JavaScript; existing upstream source
 maps are not regenerated and can show pre-patch coordinates. Reassess this bounded
 patch on every SDK change rather than widening accepted fingerprints casually.
-The 1.7.0 requalification keeps twelve targets. Eight are byte-identical to 1.6.0.
-The config resolver adds per-entry cache invalidation, Bash reports failures to
-save truncated output, and tool discovery now resolves the agent directory at
-call time. Their existing replacement recipes are unchanged. The shell utility
-adds a Windows `git var GIT_SHELL_PATH` probe and synchronous `taskkill` cleanup;
-both new child launches receive the same final environment filter. The existing
-async cleanup still uses the trusted System32 path. Each patch anchor occurs
-exactly once. Native Windows execution is not covered by the Linux checks.
+The 1.8.0 requalification keeps twelve targets. Eight are byte-identical to 1.7.0.
+Pi now passes Git Bash commands in `PI_BASH_COMMAND` on Windows. The configured
+shell resolver and shared Bash executor filter the final environment after adding
+that variable, preserving the command and any explicitly supplied isolation.
+The fallback command, Windows shell discovery and cleanup, and footer Git retain
+their existing filters. Each patch anchor occurs exactly once. Linux tests
+exercise the real shared executor's environment transport with a synthetic child;
+they do not exercise native Windows shell execution.
 
-The standalone exclusion fingerprints all **90** inventory entries. SDK 1.7.0
+The standalone exclusion fingerprints all **92** inventory entries. SDK 1.8.0
 still declares Undici **8.12.4**; the application and SDK share one exact guarded
 resolution without an override. The manifest, helper, targets and complete
 bundle fingerprints come from published upstream bytes, never relaxed to accept

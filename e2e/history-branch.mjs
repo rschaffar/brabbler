@@ -50,6 +50,7 @@ export async function checkHistoryBranch(page, { harness, sessionId, title, arti
       for (const entry of batch) entry.joined = true;
     }
   };
+  const branchAcknowledgement = { cancelled: false, leafId: "alternate" };
   const readResponse = (label, waiter) => {
     const parsed = own(`${label}.parsed`, async () => {
       const response = await value(waiter);
@@ -67,7 +68,7 @@ export async function checkHistoryBranch(page, { harness, sessionId, title, arti
     });
     const complete = own(`${label}.complete`, async () => {
       const record = await value(parsed);
-      if (label === "agent") assert.deepEqual(record.data, {}, "original controlled agent acknowledgement");
+      if (label === "agent") assert.deepEqual(record.data, branchAcknowledgement, "original controlled agent acknowledgement");
       else assert.equal(record.data.context.entryIds.includes("alternate"), true, "actual SDK context contains the selected branch");
       // PRIVATE-BRANCH-BODY-CONTINUATION
       return record;
@@ -79,7 +80,7 @@ export async function checkHistoryBranch(page, { harness, sessionId, title, arti
     routeCalls.push(call);
     call.callback = own("route.callback.original", async () => {
       call.method = route.fulfill;
-      call.native = own("route.fulfill.native", () => Reflect.apply(call.method, route, [{ json: {} }]));
+      call.native = own("route.fulfill.native", () => Reflect.apply(call.method, route, [{ json: branchAcknowledgement }]));
       const result = await value(call.native);
       // PRIVATE-BRANCH-RAW-CONTINUATION
       return result;

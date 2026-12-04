@@ -566,7 +566,7 @@ export async function sessionFixture(t, { preset = "configured", policyTime = nu
         case "set_native_resources": record(sid).nativeResources = request.body.nativeResources; return result({ sessionId: sid, nativeResources: request.body.nativeResources });
         case "fork": case "clone": return result({ cancelled: true });
         case "bash": case "abort": case "abort_bash": return result({});
-        case "navigate_tree": return result({ cancelled: false });
+        case "navigate_tree": return result({ cancelled: false, leafId: request.body.targetId });
         case "set_thinking_level": record(sid).thinking = request.body.level; return result({});
         case "set_session_name": return result({});
         case "prompt": return result({});

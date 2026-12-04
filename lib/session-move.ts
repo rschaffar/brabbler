@@ -1,5 +1,5 @@
 import { SessionManager } from "@earendil-works/pi-coding-agent";
-import { existsSync, linkSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { getRpcSession, getRpcSessionInfos, isRpcSessionStarting } from "./rpc-manager";
@@ -149,10 +149,10 @@ async function moveReservedSessionFamily(id: string, cwd: string, options: Sessi
   }
   // Avoid overwriting a path already occupied by another session, including a
   // fork with the same basename in the destination directory.
-  // The SDK owns cwd encoding and the agent sessions directory. Creating a
-  // manager without appending does not persist a file.
+  // The SDK owns cwd encoding and the agent sessions directory. Pi 1.8 does
+  // not create that directory until the first write.
   const destinationFile = SessionManager.create(cwd).getSessionFile();
-  if (!destinationFile) throw new SessionMoveConflict("Cannot create destination session directory");
+  if (!destinationFile) throw new SessionMoveConflict("Cannot determine destination session directory");
   const destinationDir = dirname(destinationFile);
   if (sessionPathKey(join(destinationDir, basename(source))) === sessionPathKey(source)) {
     throw new SessionMoveConflict("Session is already in that directory");
@@ -244,6 +244,7 @@ async function moveReservedSessionFamily(id: string, cwd: string, options: Sessi
     const backedUp: typeof stages = [];
     const installed: typeof stages = [];
     try {
+      mkdirSync(destinationDir, { recursive: true, mode: 0o700 });
       for (const file of stages) {
         if (fingerprint(file.source) !== file.fingerprint) throw new SessionMoveConflict("Session changed during move");
         if (file.source !== file.target && existsSync(file.target)) throw new SessionMoveConflict("Destination session file already exists");

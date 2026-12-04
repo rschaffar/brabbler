@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { createJiti } from 'jiti';
 import { loadBackend, next, backendCase } from '../../../lib/backend-ownership.fixture.mjs';
 const { buildSessionContext } = await createJiti(import.meta.url, { fsCache: false }).import('../../../lib/session-context.ts');
-export async function contextHandler(t, { live = true, evict = false, missing = false, failure } = {}) {
+export async function contextHandler(t, { live = true, evict = false, missing = false, failure, leaf = 'e1099' } = {}) {
   const owner = backendCase(t), calls = [];
   const entries = Array.from({ length: 1100 }, (_, i) => ({ id: `e${i}`, parentId: i ? `e${i - 1}` : null,
     type: 'message', timestamp: new Date(1000 + i * 1000).toISOString(), message: { role: 'user', content: `m${i}` } }));
   const manager = fresh => ({
-    getLeafId: () => 'e1099', getEntries: () => entries,
+    getLeafId: () => leaf, getEntries: () => entries,
     getEntry: id => id === 'fresh-anchor' ? fresh ? { id } : undefined : entries.find(e => e.id === id),
     getBranch(leaf) { calls.push(['branch', leaf]); return leaf === 'sibling' ? [{ id: 'sibling' }] : [...entries, ...(fresh ? [{ id: 'fresh-anchor' }] : [])]; },
   });

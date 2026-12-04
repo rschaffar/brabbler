@@ -1,6 +1,6 @@
 # Native session tools
 
-The reduced feature composes SDK 1.7.0 MCP, tools-only Code-mode and Tool search for ordinary sessions. Complete Nix acceptance and desktop/mobile browser evidence are recorded in the [archived implementation record](plans/archived/2026-10-21_native-session-tools-plan.md). It does not introduce a configuration-management system.
+The reduced feature composes SDK 1.8.0 MCP, tools-only Code-mode and Tool search for ordinary sessions. Complete Nix acceptance and desktop/mobile browser evidence are recorded in the [archived implementation record](plans/archived/2026-10-21_native-session-tools-plan.md). It does not introduce a configuration-management system.
 
 ## Configuration and selection
 
@@ -44,6 +44,8 @@ Default writes use the existing file-access/request-security boundary, revision 
 
 Stdio and public/static-header HTTP are supported. `${NAME}`/`$NAME` references resolve against the admitted environment; ambient provider/service secrets are not inherited by stdio. Explicit variables still require declaration. `!command` helpers, OAuth settings and provider-token forwarding refuse. Code-mode always receives `models:false`.
 
+The native runtime negotiates legacy MCP or stateless `2026-07-28`; a full server declaration can select the stateless revision with `"protocol": "2026-07-28"`. When the server supports list-change notifications, Pi watches them on the selected server's transport and closes that subscription on retirement. The SDK's one-time stdio respawn after a rejected legacy handshake applies only when `protocol` is omitted, not when it is explicitly `"auto"`.
+
 No MCP credential file is read or written. The native store receives an empty, write-refusing memory backend; native transports never receive OAuth/provider auth handlers. Native sign-in, browser opening and config mutation commands are not exposed. Raw native server logs are discarded and status/attention notices are categorical, not transport-error dumps.
 
 Direct/deferred/hidden exposure remains native. Indirect tools use Tool search when Code-mode is off. Deferred tools are not automatically activated by preset changes; hidden tools remain unreachable. Effective SDK definition identity, not name/registration alone, owns execution. Host subagent/session-launch controls remain direct-model-only.
@@ -60,7 +62,7 @@ Code-mode's `details.calls` are complete display snapshots. Temporary IDs may be
 
 ## Maintenance boundary
 
-`native-mcp-sdk.ts` isolates the small unavoidable SDK 1.7.0 private surface (Pi-specific validator, native credential-store constructor and transport helpers). The namespace helper now comes from pi-mcp's public entry. Parsing evaluates that module but constructs no transports, credential stores or sessions. Both parsing and execution resolve the application's installed packages with Node 24 metadata and verify exact SDK/transport versions; neither reimplements engines. SDK upgrades require reassessing this bridge and running installed-package acceptance.
+`native-mcp-sdk.ts` isolates the small unavoidable SDK 1.8.0 private surface (Pi-specific validator, native credential-store constructor and transport helpers). The namespace helper now comes from pi-mcp's public entry. Parsing evaluates that module but constructs no transports, credential stores or sessions. Both parsing and execution resolve the application's installed packages with Node 24 metadata and verify exact SDK/transport versions; neither reimplements engines. SDK upgrades require reassessing this bridge and running installed-package acceptance.
 
 Code-mode defaults to two process-wide workers. SDK 1.4 queues excess calls for up to 60 seconds (bounded by a shorter script deadline); retirement/caller abort must remove queued work without late worker admission. `PI_CODEMODE_MAX_WORKERS` remains an explicit operator SDK setting, not an automatic capacity increase by this host.
 

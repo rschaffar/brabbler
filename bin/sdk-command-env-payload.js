@@ -1,16 +1,16 @@
 "use strict";
-/* Generated from public SDK 1.7.0 dist bytes; no SDK source vendoring. */
+/* Generated from public SDK 1.8.0 dist bytes; no SDK source vendoring. */
 module.exports = {
   "schemaVersion": 1,
-  "patchId": "brabbler-sdk-command-env-1.7.0-v2",
+  "patchId": "brabbler-sdk-command-env-1.8.0-v2",
   "packageName": "@earendil-works/pi-coding-agent",
-  "packageVersion": "1.7.0",
-  "packageJsonSha256": "032cb167937cb453b3d3d8565ce1e4d91cc05ccbaa01169a4794988373477583",
+  "packageVersion": "1.8.0",
+  "packageJsonSha256": "c6cea1d1b7290cd596285ca4037deccb9c9a1e68ed801daa80ba6faea12874e8",
   "scope": "Twelve pinned modular SDK targets, including clipboard/browser helpers and RpcClient launch; excludes interactive-UI-only direct spawns, CLI/RPC bundles and arbitrary extension Node.js.",
   "helper": {
     "path": "dist/utils/brabbler-command-env.js",
-    "content": "/** Brabbler child-command environment policy, pinned to SDK 1.7.0.\n * Install-time downstream patch; never imported from the application runtime.\n * This is hygiene, not an extension sandbox. Filter only the final child copy:\n * explicit empty environments stay empty, and SSH/account/session values survive.\n */\nexport function sdkCommandEnvironment(source = process.env, platform = process.platform) {\n    const environment = { ...source };\n    for (const key of Object.keys(environment)) {\n        const name = platform === \"win32\" ? key.toUpperCase() : key;\n        if (name === \"BRABBLER_PASSWORD\" || name === \"BRABBLER_SSH_RUNTIME\") delete environment[key];\n    }\n    return environment;\n}\n",
-    "sha256": "d81e88a0f46748f3c7919dc12a6a97af938837018e02c4069cacce67fdc209c8"
+    "content": "/** Brabbler child-command environment policy, pinned to SDK 1.8.0.\n * Install-time downstream patch; never imported from the application runtime.\n * This is hygiene, not an extension sandbox. Filter only the final child copy:\n * explicit empty environments stay empty, and SSH/account/session values survive.\n */\nexport function sdkCommandEnvironment(source = process.env, platform = process.platform) {\n    const environment = { ...source };\n    for (const key of Object.keys(environment)) {\n        const name = platform === \"win32\" ? key.toUpperCase() : key;\n        if (name === \"BRABBLER_PASSWORD\" || name === \"BRABBLER_SSH_RUNTIME\") delete environment[key];\n    }\n    return environment;\n}\n",
+    "sha256": "4e4676eef2651dc3339089144b8447694d3da7bbbaabc7194120756f74de5137"
   },
   "files": [
     {
@@ -49,16 +49,16 @@ module.exports = {
     },
     {
       "path": "dist/core/resolve-config-value.js",
-      "originalSha256": "86037ddd5c2483236f00b17915663da1366ce4e7879cb8d08573dc17df8c9bb6",
-      "patchedSha256": "bbb9236f13c8825c17da843bf2e763a897734d2086b7c175132c7b092897e6f3",
+      "originalSha256": "8c4b3f7d9305d7bdd54e1e036f93f8e6520b991b8e7b68bd9bf759c90b058886",
+      "patchedSha256": "20603a3750180f12b705bbbec479132e5810b640a93378c4471c89638b69b90a",
       "replacements": [
         {
           "before": "import { execSync, spawnSync } from \"child_process\";\n",
           "after": "import { execSync, spawnSync } from \"child_process\";\nimport { sdkCommandEnvironment } from \"../utils/brabbler-command-env.js\";\n"
         },
         {
-          "before": "        const result = spawnSync(shell, commandFromStdin ? args : [...args, command], {\n",
-          "after": "        const result = spawnSync(shell, commandFromStdin ? args : [...args, command], {\n            env: sdkCommandEnvironment(),\n"
+          "before": "            env: transport === \"env\" ? { ...process.env, [SHELL_COMMAND_ENV_VAR]: command } : undefined,\n",
+          "after": "            env: sdkCommandEnvironment(transport === \"env\" ? { ...process.env, [SHELL_COMMAND_ENV_VAR]: command } : process.env),\n"
         },
         {
           "before": "        const output = execSync(command, {\n",
@@ -68,16 +68,16 @@ module.exports = {
     },
     {
       "path": "dist/core/tools/bash.js",
-      "originalSha256": "2f371da85487d37e198e432f0fef000fffd7815ebf50044a54e1febb157a8109",
-      "patchedSha256": "dd50d643a2e5806e68927319891ad901f8aec0f6b69f9da67ee1c6899353ac49",
+      "originalSha256": "5ab52ebac7060b2cd239de12830f1dd882a55771846f2e397b424458762645e1",
+      "patchedSha256": "e471d78388f75e64c83eca37c4d4348ad201099eef190877dc9819573ab4f4d0",
       "replacements": [
         {
           "before": "import { spawn } from \"child_process\";\n",
           "after": "import { spawn } from \"child_process\";\nimport { sdkCommandEnvironment } from \"../../utils/brabbler-command-env.js\";\n"
         },
         {
-          "before": "                env: env ?? getShellEnv(),\n",
-          "after": "                env: sdkCommandEnvironment(env ?? getShellEnv()),\n"
+          "before": "                env: transport === \"env\" ? { ...shellEnv, [SHELL_COMMAND_ENV_VAR]: command } : shellEnv,\n",
+          "after": "                env: sdkCommandEnvironment(transport === \"env\" ? { ...shellEnv, [SHELL_COMMAND_ENV_VAR]: command } : shellEnv),\n"
         }
       ]
     },
@@ -113,8 +113,8 @@ module.exports = {
     },
     {
       "path": "dist/core/footer-data-provider.js",
-      "originalSha256": "cb31fe6973228249ad0b02d4ec79509a1f7c7e63c2c15df35bb5d5100685f2ac",
-      "patchedSha256": "2a44ae3ea34fd1f155b35a3a8b7ce0530b647137f0607b683a1153a728682bc4",
+      "originalSha256": "77965f5510d48f0cf3be47f894a3902255e8f4e1c19c97b6801749472ccc8a68",
+      "patchedSha256": "ee0671e84c8c32d7f5eeb42c4d8d4d1197404f8c480dd337e69b7cab8a0eca17",
       "replacements": [
         {
           "before": "import { execFile, spawnSync } from \"child_process\";\n",
@@ -132,8 +132,8 @@ module.exports = {
     },
     {
       "path": "dist/utils/shell.js",
-      "originalSha256": "ff3e3a45757a600e2409ac222fffdba483d09b53a514907dd0c391fde46bae96",
-      "patchedSha256": "757e7f5735c9c3d76cf288e6cea90cd0a14e0b6cbb0bfee1f978a493910f33d0",
+      "originalSha256": "f5f6faae864413571da1afdae91325b0307decc53d08c9cc6fa2e3941a28a660",
+      "patchedSha256": "2036add068d1db70a104a0bfbb604cfa604b50d504f3a128a62bf4fd12aac1b5",
       "replacements": [
         {
           "before": "import { spawn, spawnSync } from \"child_process\";\n",

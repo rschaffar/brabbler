@@ -1,14 +1,16 @@
-import { existsSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import type { SessionManager } from "@earendil-works/pi-coding-agent";
 import { SUBAGENT_RESULT_TYPE, type SubagentResultMetadata, type SubagentRunInfo, type SubagentRunMetadata } from "./subagents";
 
-/** Setup entries alone do not flush on SDK 1.3. Persist before publishing a child ID. */
+/** Setup entries alone do not flush. Persist before publishing a child ID. */
 export function persistChildSession(manager: SessionManager): void {
   const file = manager.getSessionFile();
   const header = manager.getHeader();
   if (!file || !header) throw new Error("Subagent session must be persistent");
   if (existsSync(file)) throw new Error("Subagent session file already exists before publication");
   const id = manager.getSessionId();
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   writeFileSync(file, `${[header, ...manager.getEntries()].map((entry) => JSON.stringify(entry)).join("\n")}\n`, { flag: "wx", mode: 0o600 });
   manager.setSessionFile(file);
   if (manager.getSessionId() !== id) throw new Error("Subagent session ID changed during persistence");

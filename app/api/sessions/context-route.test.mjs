@@ -41,10 +41,17 @@ test("context GET parses tail matrix and calls the production projection", async
   for (const [query, tail] of [["", 50], ["?tail=0", 50], ["?tail=-1", 50], ["?tail=NaN", 50], ["?tail=Infinity", 50], ["?tail=5", 5], ["?tail=1001", 1000], ["?tail=1.5", 1.5]]) {
     const result = await f.get(query);
     assert.equal(result.status, 200); assert.equal(result.body.tail, tail);
-    assert.deepEqual(f.calls.at(-1), ["build", undefined, { tail, excludeLeaf: false, deferThinking: false, deferToolResultImages: false, sessionId: "session" }]);
+    assert.deepEqual(f.calls.at(-1), ["build", "e1099", { tail, excludeLeaf: false, deferThinking: false, deferToolResultImages: false, sessionId: "session" }]);
     assert.equal(result.body.context.entryIds.at(-1), "e1099");
   }
   assert.equal(f.calls.some(([name]) => name === "path" || name === "open"), false);
+});
+
+test("context GET follows the live leaf, including an empty branch, unless asked for a preview", async t => {
+  const f = await contextHandler(t, { leaf: null });
+  assert.deepEqual((await f.get("")).body.context.entryIds, []);
+  assert.equal((await f.get("?ancestorId=e0")).status, 409);
+  assert.deepEqual((await f.get("?leafId=e0")).body.context.entryIds, ["e0"]);
 });
 
 test("context GET before wins over leaf and ancestor; boundary never duplicates", async t => {

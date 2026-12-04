@@ -89,6 +89,19 @@ test("actual receipt SSE deduplicates aligned IDs, rejects malformed entries, an
   assert.equal(responses().length, responsesBefore);
 });
 
+test("an empty canonical branch does not follow another branch for an unanchored receipt", options, async t => {
+  const f = await sessionFixture(t);
+  await f.mountReady(f.existingOptions());
+  assert.equal(f.current.activeLeafId, null);
+  const before = f.requests.filter(contexts(f)).length;
+  await emit(f, entry(f, "elsewhere", "other-branch"));
+  await f.settleMaintenance();
+  assert.equal(f.requests.filter(contexts(f)).length, before);
+  assert.deepEqual(f.current.entryIds, []);
+  await emit(f, entry(f, "root-receipt", null));
+  assert.deepEqual(f.current.entryIds, ["root-receipt"], "a direct root receipt still has a matching parent");
+});
+
 test("actual operation SSE chooses terminal sequence, keeps IDs aligned and ignores malformed/older stages", options, async t => {
   const f = await ready(t), prepared = operation(f, "prepared", 1, "prepared"), terminal = operation(f, "terminal", 2, "succeeded");
   await emit(f, prepared); await emit(f, terminal); await emit(f, terminal); await emit(f, prepared);

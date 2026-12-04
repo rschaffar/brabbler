@@ -1,4 +1,4 @@
-import { closeSync, constants, existsSync, fsyncSync, fstatSync, openSync, writeFileSync } from "node:fs";
+import { closeSync, constants, existsSync, fsyncSync, fstatSync, mkdirSync, openSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { SessionManager } from "@earendil-works/pi-coding-agent";
 
@@ -32,13 +32,16 @@ export function quarantineSessionAfterSaveFailure(manager: SessionManager): void
     if (typeof target[name] === "function") Object.defineProperty(manager, name, { value: refuse, configurable: true, writable: true });
   }
 }
-/** SDK 1.4 delays custom-only first flush. Use its exact entries/IDs before any
+/** Pi defers custom-only first flush. Save its exact entries/IDs before any
  * reopen (notably fork_branch); a new SDK ID must never replace copied history. */
 export function flushSessionEntries(manager: SavedSession): void {
   const path = manager.getSessionFile();
   if (!path || existsSync(path)) return;
   const header = manager.getHeader();
   if (!header) throw new Error("Persisted session is missing a session header");
+  // Pi 1.8 defers creating the session directory until its first write. This
+  // host flush needs the same preparation for whichever path the SDK chose.
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   writeFileSync(path, [header, ...manager.getEntries()].map(entry => JSON.stringify(entry)).join("\n") + "\n",
     { encoding: "utf8", flag: "wx", mode: 0o600 });
   (manager as unknown as { flushed: boolean }).flushed = true;

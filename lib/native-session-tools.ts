@@ -135,7 +135,13 @@ export async function createNativeSessionTools(options: { agentDir: string; cwd:
       return new Proxy(transport, { get(target, key) {
         const value = Reflect.get(target, key, target);
         if (typeof value !== "function") return value;
-        if (key === "start" || key === "send") return (...args: unknown[]) => { assertCurrent(); if (closing) throw new Error("MCP transport is closing"); return Reflect.apply(value, target, args); };
+        // Preserve the transport's promise contract, including refusal. Pi's
+        // subscription abort handler catches rejected sends, not sync throws.
+        if (key === "start" || key === "send") return async (...args: unknown[]) => {
+          assertCurrent();
+          if (closing) throw new Error("MCP transport is closing");
+          return Reflect.apply(value, target, args);
+        };
         if (key === "close") return (...args: unknown[]) => { closing = true; return Reflect.apply(value, target, args); };
         return value.bind(target);
       } });

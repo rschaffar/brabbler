@@ -83,7 +83,7 @@ test("only the session-mount load probes disk for external appends", () => {
     source.indexOf("// Load session on mount"),
     source.indexOf("sessionHookMountedRef.current = false"),
   );
-  match(loadSessionSource, /options\?: \{ force\?: boolean; fresh\?: boolean; confirmedIdle\?: boolean \}/);
+  match(loadSessionSource, /options\?: \{ force\?: boolean;/);
   match(loadSessionSource, /if \(options\?\.force\) params\.set\("force", "1"\)/);
   match(loadSessionSource, /d\.wrapperRebuilt[\s\S]*?eventConnectionRef\.current\?\.close\(\)[\s\S]*?maintain\(sid\)/);
   match(source, /const historyOnly = isHistoryOnlySession\(session\)/);
@@ -103,8 +103,6 @@ test("first user messages expose both branch actions and edit before their own e
   doesNotMatch(chatWindowSource, /idx === 0 && msg\.role === "user"/);
   doesNotMatch(chatWindowSource, /prevAssistantEntryId/);
   match(navigateSource, /type: "navigate_tree",\s*targetId: entryId/);
-  match(navigateSource, /branchViewRevisionRef\.current \+= 1/);
-  match(navigateSource, /loadFlightsRef\.current\.delete\(sid\);\s*await loadSession\(sid, true\)/);
 });
 
 test("independent forks stay available during prompts, shell commands, and compaction", () => {

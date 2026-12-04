@@ -13,8 +13,10 @@ test("navigation: branch revision rejects an older coalesced canonical body and 
   const old = f.hold(detail);
   const naming = await f.start("old canonical reload", value => value.handleBuiltinSlashCommand("/name old-read"));
   await old.entered.promise;
-  const fresh = f.hold(detail);
+  const fresh = f.hold(detail), ack = f.hold(command("navigate_tree"));
   const navigation = await f.start("navigate invalidates old client flight", value => value.handleNavigate("first-user"));
+  await ack.entered.promise;
+  await f.deliver(ack, ok({ cancelled: false, leafId: "new-leaf" }));
   await fresh.entered.promise;
   assert.equal(fresh.request.query.has("force"), false);
   const row = f.record(f.savedId); row.leaf = "new-leaf";
