@@ -1,5 +1,9 @@
 # 0034 — Behavioral test ownership and efficient feedback
 
+> **Revised in part** by [ADR 0050](0050-acceptance-width-and-coverage-maintenance.md):
+> the lane audit snapshot is no longer kept in the tree, retired scenario IDs need
+> no per-ID test list, and browser coverage no longer asserts suite source order.
+
 ## Decision
 
 Keep the three mandatory Nix acceptance checks and real deployment boundary from

@@ -1,8 +1,10 @@
 # Opt-in acceptance widths and reviewed core batches
 
-- Status: Accepted; the recommended four/four profile below is superseded by
-  [ADR 0035](0035-twelve-core-acceptance-experiment.md), which also raises the
-  explicit core ceiling from eight to twelve.
+- Status: Revised. The width rules below (recommended four/four profile and opt-in
+  browser widths through eight) are superseded by
+  [ADR 0050](0050-acceptance-width-and-coverage-maintenance.md); the reviewed core
+  batches remain in force. The audit snapshot named under Ownership was later
+  removed from the tree (ADR 0050).
 
 ## Decision
 

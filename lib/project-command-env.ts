@@ -31,9 +31,7 @@ function isHostRuntimeVariable(name: string, platform: NodeJS.Platform): boolean
     || comparableName.startsWith("NEXT_")
     // The browser login password guards this server; commands run on behalf of
     // a project (and the model reading their output) have no use for it.
-    || comparableName === "BRABBLER_PASSWORD"
-    // Continue stripping the retired private locator from command copies.
-    || comparableName === "BRABBLER_SSH_RUNTIME";
+    || comparableName === "BRABBLER_PASSWORD";
 }
 
 export function sanitizeProjectCommandEnvironment(

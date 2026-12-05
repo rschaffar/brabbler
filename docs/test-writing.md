@@ -209,7 +209,8 @@ height/preference or authority inputs merely because widths or labels match.
 Preserve unretired IDs, inputs and dependent ordering. After exact review, bodies,
 journeys and groups may be thinned, split, replaced or removed: historical counts
 are not quotas. Changed bodies need truthful fresh IDs, atomic dispatch/inventory/
-definition/validator updates and pre-callback retirement negatives. Never run a
+definition/validator updates; the exact expected scenario set rejects retired IDs
+before callbacks run, so no per-ID retirement list is maintained. Never run a
 shorter body under its old complete-chain ID or reconstruct expectations from
 successes. Source/package/nonce freshness is not execution or retirement authority.
 

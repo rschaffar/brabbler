@@ -91,7 +91,7 @@ revalidation. Attribute costs before selecting optimizations.
   future behavioral ownership and leaner policy/evidence maintenance, not an
   automatic widening/promotion. The archived 192-file audit remains historical
   evidence rather than a competing live migration plan.
-- The still-open [eight-worker benchmark](../2026-10-22_eight-worker-acceptance-plan.md)
+- The still-open [eight-worker benchmark](2026-10-22_eight-worker-acceptance-plan.md)
   retains its unverified 8/8 obligation. Do not claim that benchmark here or make
   it a prerequisite for this overhaul. Use four/four for matched complete runs.
 - Current operations remain in [Testing](../../testing.md) and the

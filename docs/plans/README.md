@@ -18,12 +18,18 @@ recorded scope and were not re-audited by that update.
 | [Brabbler 0.1.0 public release](2026-10-28_public-release-plan.md) | Implementation authorized and in progress: portable default-on authentication, fixed modular SDK policy and prebuilt archive are checkpointed; ELK is retained with separate source materials and notices. Linux acceptance and approved history/main cutover are complete; native macOS verification and remote repository/settings/CI/publication remain pending. |
 | [Multi-provider accounts](2026-09-25_multi-provider-accounts-plan.md) | Account-scoped real OAuth/device completion, cancellation and provider refresh evidence, plus explicit isolation-review disposition; implementation is integrated. Synthetic browser authorization is not live-provider proof. |
 | [Explorer fullscreen](2026-10-13_git-explorer-fullscreen-plan.md) | Dedicated already-paginated history/graph and unsupported/non-Git fullscreen browser cases, including expand/restore state retention. |
-| [Eight-worker benchmark](2026-10-22_eight-worker-acceptance-plan.md) | Resource-admitted overlapping 8-core/8-browser measurement, or explicit retirement/deferral. The newer 12/4 experiment does not supply 8/8 proof. |
 | [Core test optimization](2026-10-26_core-test-optimization-plan.md) | Delivered slices are integrated. Deferred native-wait/cache/remaining cost leads and original ownership-task performance measurements remain proposals with this owner, not automatic next work. |
 
 Parked work outside main's plan queue, including broad MCP/OAuth/configuration
 work and notebook authoring-guidance packaging, is not completed by this sweep.
 Its existing worktrees/owners remain untouched.
+
+## Eight-worker benchmark retirement
+
+The [eight-worker benchmark](archived/2026-10-22_eight-worker-acceptance-plan.md) is
+retired without its 8/8 measurement. [ADR 0050](../adr/0050-acceptance-width-and-coverage-maintenance.md)
+caps browser sandboxes at four and selects the core width automatically, so the
+profile it would have measured no longer exists.
 
 ## Git-backed operation reviews closure (2026-11-19)
 

@@ -1,6 +1,8 @@
 # Twelve-core acceptance profile
 
-- Status: Accepted; the experiment concluded and the profile was adopted.
+- Status: Superseded by [ADR 0050](0050-acceptance-width-and-coverage-maintenance.md),
+  which selects the core width automatically. The experiment concluded and the
+  profile was adopted before that.
 - Revises: [ADR 0032](0032-opt-in-acceptance-widths-and-reviewed-test-batches.md)'s
   explicit core ceiling and recommended profile.
 

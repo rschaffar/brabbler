@@ -47,8 +47,7 @@ Brabbler does not maintain that path or reconnect forwarding. A disappeared agen
 can make new authentication fail; disconnecting forwarding does not close already
 authenticated SSH connections. Forward agents only to trusted hosts/processes.
 
-Commands and PTYs still omit the server login password and the retired private
-runtime locator. Saved browser-key metadata, credentials, legacy binding markers
+Commands and PTYs still omit the server login password. Saved browser-key metadata, credentials, legacy binding markers
 and destination authorizations are not deleted or restored as authority. Removal
 of the feature is not remote key revocation; any such cleanup is a separate
 operator action. See [ADR 0039](adr/0039-remove-browser-ssh.md).

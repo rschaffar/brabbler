@@ -7,7 +7,7 @@ development-server, in-place, host-service or non-Nix fallback.
 
 ```sh
 nix flake check --max-jobs 1 --cores 4 -L  # complete cacheable core/browser/service
-nix run .#test -- all --workers 4 --jobs 12 # normal fresh complete acceptance, if overlap admitted
+nix run .#test -- all                      # normal fresh complete acceptance; automatic widths
 nix run .#test -- e2e                      # full browser/terminal, admitted sandboxes
 nix run .#test -- e2e --workers 2           # same coverage, two concurrent sandboxes
 nix run .#test -- service                  # genuine deployment, fixed small VM
@@ -21,9 +21,8 @@ Nix realizes pinned dependencies, package, Chromium and fonts automatically. No
 `npm ci`, Playwright download or checkout-local modules are required. Browser tests
 need ordinary Linux Nix sandboxing, not KVM or nspawn/experimental daemon features.
 Only deployment needs native Linux/KVM. See [testing](../docs/testing.md) for snapshots,
-offline operation, admission and cached/fresh evidence. Use twelve core workers /
-four browser sandboxes for complete acceptance when overlap is admitted; use
-four/four when insufficient headroom would serialize twelve/four. Explain smaller
+offline operation, admission and cached/fresh evidence. Bare `all` selects up to four
+browser sandboxes and the widest overlapping core width; explain explicit smaller
 budgets and report preparation separately as specified there. Production builds occur only
 in isolated Nix builders, never in checkout `.next`.
 
@@ -194,8 +193,9 @@ native/default/browser bridge, unique retained failure and delete/split/retain
 verdict. Preserve materially distinct physical/authority inputs and dependent
 ordering. After review, thin/remove/replace journeys or groups without preserving
 historical counts as targets. Changed bodies need truthful fresh IDs and atomic
-inventory/dispatch/definition/validator updates; reject retired IDs before their
-callbacks execute. No old complete-chain receipt for a shorter body, skipped inputs,
+inventory/dispatch/definition/validator updates. The exact expected scenario set
+rejects retired IDs before their callbacks execute; no per-ID retirement test list
+is kept. No old complete-chain receipt for a shorter body, skipped inputs,
 expectations harvested from successes or replayed native authority.
 
 For example, exhaustive real palette-control and actual first-paint-script tests
@@ -351,10 +351,9 @@ shutdown, or the cause or resolution of either observed socket reset.
 
 ## One ordinary sandbox per whole browser group
 
-Fresh full execution admits explicit **1..8 concurrent sandboxes**, estimating two CPUs and
-4 GiB per group plus 2 GiB host headroom. Automatic selection stays capped at four;
-widths above four are opt-in scaling experiments, not measured default guidance.
-Explicit `--workers` refuses insufficient budget; focused selections default to one. Preparation has its own bounded estimate.
+Fresh full execution admits **1..4 concurrent sandboxes**, estimating two CPUs and
+4 GiB per group plus 2 GiB host headroom. Without `--workers`, the widest admitted
+width up to four is used. Explicit `--workers` refuses insufficient budget; focused selections default to one. Preparation has its own bounded estimate.
 Cacheable group derivations use normal Nix scheduling: bound `--max-jobs` explicitly.
 All selections retain the same package/inventory/deadlines; budgets are not reservations.
 

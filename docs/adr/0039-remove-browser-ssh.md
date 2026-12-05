@@ -23,8 +23,8 @@ isolated allowlist. This is default agent inheritance, not interception of all
 SSH traffic or a prohibition on private-key/other authentication methods.
 
 Retain command-environment secret filtering, including the existing pinned SDK
-patch. Filtering the retired private locator remains harmless defensive hygiene,
-not a managed agent or a compatibility implementation.
+patch. (The retired private locator was initially still filtered; ADR 0049 later
+dropped it from the filter.)
 
 ## Rationale
 
