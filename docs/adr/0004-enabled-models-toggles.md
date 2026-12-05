@@ -96,7 +96,9 @@ when the patterns resolve to nothing, so "disable everything" silently means
 
 **The last enabled model cannot be switched off.** The server answers `409
 { reason: "last-model" }` and the UI locks that switch, because an empty scope
-would read as no scope at all.
+would read as no scope at all. This guard only works around Pi's fallback that
+treats patterns resolving to nothing as "all models enabled"; drop it if Pi starts
+distinguishing an empty scope.
 
 **The browser never composes patterns.** `/api/models/enabled` takes intents
 (`{op:"models"|"provider"|"clear"}`) and returns the resolved view. Pattern

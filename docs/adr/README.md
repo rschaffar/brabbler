@@ -40,14 +40,15 @@ short summary, and its full original text is in Git history.
 | [0013](0013-live-git-settings.md) | Live Git settings without persistent tasks | Superseded by 0014 |
 | [0014](0014-remove-managed-git-workflow.md) | Remove the managed Git Workflow | Accepted |
 | [0015](0015-cross-repository-git-plugin-tools.md) | Git plugin tools may target any explicitly selected local repository | Revised by 0016 (settings hierarchy) |
-| [0016](0016-session-git-policy.md) | Own-project session Git policy and workflow choices | Revised by 0017, 0018, 0019, 0040, 0043 |
-| [0017](0017-cleanup-artifact-approval.md) | One-time cleanup artifact approval and exact-path allowlist | Revised by 0018, 0019, 0043 |
+| [0016](0016-session-git-policy.md) | Own-project session Git policy and workflow choices | Revised by 0018, 0040, 0048 |
+| [0017](0017-cleanup-artifact-approval.md) | One-time cleanup artifact approval and exact-path allowlist | Superseded by 0048 |
 | [0018](0018-size-independent-git-reviews.md) | Size-independent Git operation reviews | Revised by 0040 (review storage) |
-| [0019](0019-nested-cleanup-artifacts.md) | Exact nested generated-artifact cleanup | Revised by 0043 |
+| [0019](0019-nested-cleanup-artifacts.md) | Exact nested generated-artifact cleanup | Superseded by 0048 |
 | [0021](0021-standalone-project-cleanup.md) | Bounded standalone project cleanup operations | Revised by 0022 |
 | [0022](0022-browser-resource-discard.md) | Explicit browser resource discard and loss acknowledgment | Accepted |
 | [0040](0040-git-backed-operation-reviews.md) | Operation reviews are regenerated from captured Git objects | Accepted |
-| [0043](0043-integrated-worktree-ignored-files.md) | Opt-in ignored-file disposal for integrated worktrees | Accepted |
+| [0043](0043-integrated-worktree-ignored-files.md) | Opt-in ignored-file disposal for integrated worktrees | Superseded by 0048 |
+| [0048](0048-cleanup-artifact-authority.md) | Cleanup artifact authority: allowlist, one-time approval, opt-in ignored-file policy | Accepted |
 
 The current Git plugin rules are maintained in the [Git plugin guide](../git-workflow-plugin.md).
 
@@ -102,4 +103,4 @@ The current Git plugin rules are maintained in the [Git plugin guide](../git-wor
 - **Former second ADR 0041**, "BTW is a presentation relationship", is now
   [ADR 0047](0047-tool-enabled-btw-conversations.md).
 
-New records take the next free number (0048 onward).
+New records take the next free number (0049 onward).

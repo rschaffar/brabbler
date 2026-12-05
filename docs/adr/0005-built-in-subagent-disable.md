@@ -77,5 +77,4 @@ control a built-in gets.
   the call, exactly as it does for a file profile switched off mid-session, so
   the panel does not ask for a reload for this switch the way `builtInEnabled`
   does.
-- `readSubagentSettings()` now reports `disabledBuiltIns`. `maxConcurrent`
-  remains non-enumerable on that object; the new field does not.
+- `readSubagentSettings()` now reports `disabledBuiltIns`.

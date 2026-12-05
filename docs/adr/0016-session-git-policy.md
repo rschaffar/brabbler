@@ -4,7 +4,7 @@
 - Scope: Optional bundled Git plugin; ADR 0014 remains in force
 - Revises: ADR 0015's settings hierarchy, not cross-repository operation support
 - Revised by:
-  - [ADR 0017](0017-cleanup-artifact-approval.md), [ADR 0019](0019-nested-cleanup-artifacts.md) and [ADR 0043](0043-integrated-worktree-ignored-files.md): cleanup artifact authority. The "user-owned permitted-directory setting" below is replaced by one-time approval, an exact-path allowlist and the opt-in ignored-file policy.
+  - [ADR 0048](0048-cleanup-artifact-authority.md) (consolidating 0017, 0019 and 0043): cleanup artifact authority. The "user-owned permitted-directory setting" below is replaced by one-time approval, an exact-path allowlist and the opt-in ignored-file policy.
   - [ADR 0018](0018-size-independent-git-reviews.md) and [ADR 0040](0040-git-backed-operation-reviews.md): how operation reviews are stored and presented.
 - The current rules are maintained in the [Git plugin guide](../git-workflow-plugin.md).
 

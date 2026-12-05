@@ -233,9 +233,8 @@ originates in the historical [ADR 0012](adr/0012-optimistic-git-invocations.md).
 ### Bounded cleanup
 
 Cleanup supports exact-path authority and an explicit integrated-worktree opt-in
-(see [ADR 0017](adr/0017-cleanup-artifact-approval.md), its
-[nested-path revision, ADR 0019](adr/0019-nested-cleanup-artifacts.md), and
-[ignored-file disposal, ADR 0043](adr/0043-integrated-worktree-ignored-files.md)):
+(see [ADR 0048](adr/0048-cleanup-artifact-authority.md), which consolidates the
+earlier ADRs 0017, 0019 and 0043):
 
 - **One-time approval:** when removing a worktree, the server proposes exact
   ignored files/directories, including nested artifacts, alongside explicitly selected `artifactRoots`. Any
