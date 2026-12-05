@@ -61,9 +61,10 @@ The current Git plugin rules are maintained in the [Git plugin guide](../git-wor
 | [0024](0024-disjoint-parallel-acceptance-lanes.md) | Disjoint coverage and parallel lanes in one VM | Superseded; rules retained in 0025 |
 | [0025](0025-browser-and-deployment-acceptance.md) | Three acceptance levels: core, browser sandboxes, deployment VM | Accepted (canonical acceptance record) |
 | [0031](0031-project-acceptance-coordination.md) | Acceptance runs are owned independently of sessions | Accepted |
-| [0032](0032-opt-in-acceptance-widths-and-reviewed-test-batches.md) | Opt-in acceptance widths and reviewed F/N/E core batches | Revised by 0035 |
-| [0034](0034-behavioral-test-ownership-and-feedback.md) | Behavioral test ownership and efficient feedback | Accepted |
-| [0035](0035-twelve-core-acceptance-experiment.md) | Twelve-core acceptance profile | Accepted |
+| [0032](0032-opt-in-acceptance-widths-and-reviewed-test-batches.md) | Opt-in acceptance widths and reviewed F/N/E core batches | Revised; widths superseded by 0050 |
+| [0034](0034-behavioral-test-ownership-and-feedback.md) | Behavioral test ownership and efficient feedback | Revised by 0050 |
+| [0035](0035-twelve-core-acceptance-experiment.md) | Twelve-core acceptance profile | Superseded by 0050 |
+| [0050](0050-acceptance-width-and-coverage-maintenance.md) | Automatic acceptance widths and lighter coverage maintenance | Accepted |
 
 ## Files, security and deployment
 
@@ -103,4 +104,5 @@ The current Git plugin rules are maintained in the [Git plugin guide](../git-wor
 - **Former second ADR 0041**, "BTW is a presentation relationship", is now
   [ADR 0047](0047-tool-enabled-btw-conversations.md).
 
-New records take the next free number (0049 onward).
+New records take the next free number. 0049 (SDK command environment) and
+0051 (test lane headers, see `.scratch/test-lane-headers/`) are reserved.

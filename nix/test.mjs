@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { availableResources } from './resources.mjs';
-import { combinedBudget, workerBudget } from './vm-plan.mjs';
+import { MAX_BROWSER_WORKERS, selectCoreJobs, workerBudget } from './vm-plan.mjs';
 
 export const groups = Object.freeze(JSON.parse(fs.readFileSync(new URL('./e2e-groups.json', import.meta.url), 'utf8')));
 const roots = new Set(['app', 'components', 'hooks', 'lib', 'public', 'plugins']);
@@ -24,7 +24,7 @@ export function validateArgs(args) {
     if (flag === '--help') return { help: true };
     if ((kind === 'e2e' || kind === 'all') && flag === '--workers') {
       const value = tail[++i];
-      if (!/^[1-8]$/.test(value ?? '')) throw new Error('workers must be 1..8');
+      if (!/^[1-9]$/.test(value ?? '') || Number(value) > MAX_BROWSER_WORKERS) throw new Error(`workers must be 1..${MAX_BROWSER_WORKERS}`);
       (kind === 'all' ? vmOptions : options).push(flag, value); continue;
     }
     if (kind === 'service') throw new Error('service accepts only --offline');
@@ -76,9 +76,9 @@ export async function run(args, { cwd = process.cwd(), ambient = process.env, co
   const parsed = validateArgs(args);
   if (parsed.help) {
     console.log('nix run .#test -- core [--file <path>] [--jobs 1..32] [--inventory-only] [--offline]');
-    console.log('nix run .#test -- e2e [--group all|' + Object.keys(groups).join('|') + '] [--workers 1..8] [--offline]');
+    console.log('nix run .#test -- e2e [--group all|' + Object.keys(groups).join('|') + `] [--workers 1..${MAX_BROWSER_WORKERS}] [--offline]`);
     console.log('nix run .#test -- service [--offline] (genuine Home Manager deployment VM)');
-    console.log('nix run .#test -- all [--workers 1..8] [--jobs 1..32] [--offline] (core + browser + deployment; one snapshot, resource-aware overlap)');
+    console.log(`nix run .#test -- all [--workers 1..${MAX_BROWSER_WORKERS}] [--jobs 1..32] [--offline] (core + browser + deployment; one snapshot; without flags, picks the widest widths that still overlap)`);
     console.log('Fresh execution, not a cached check. Selected groups/files are NOT full acceptance. Nix realizes prerequisites automatically.');
     return;
   }
@@ -117,14 +117,14 @@ export async function run(args, { cwd = process.cwd(), ambient = process.env, co
     else {
       const resources = readResources();
       const budget = workerBudget({ resources, requested: parsed.vmOptions.length ? Number(parsed.vmOptions[1]) : undefined });
-      const coreJobs = parsed.options.length ? Number(parsed.options[1]) : 2;
-      const admission = combinedBudget(resources, budget, coreJobs);
+      const core = selectCoreJobs(resources, budget, parsed.options.length ? Number(parsed.options[1]) : undefined);
+      const { admission } = core;
       const { overlap } = admission;
-      const coreOptions = parsed.options.length ? parsed.options : ['--jobs', overlap ? '2' : '4'];
-      const selection = { version: 2, source: output, sourceDigest: env.BRABBLER_SOURCE_DIGEST,
-        levels: ['core', 'browser', 'service'], budget, coreOptions, overlap, admission };
+      const coreOptions = parsed.options.length ? parsed.options : ['--jobs', String(core.jobs)];
+      const selection = { version: 3, source: output, sourceDigest: env.BRABBLER_SOURCE_DIGEST,
+        levels: ['core', 'browser', 'service'], budget, coreOptions, coreSelection: core.mode, overlap, admission };
       fs.writeFileSync(path.join(root, 'selection.json'), JSON.stringify(selection, null, 2) + '\n', { mode: 0o600 });
-      console.log(`Complete acceptance: ${overlap ? 'overlap' : 'serial (insufficient spare budget for overlap)'}, browser sandboxes=${budget.workers}, core=${JSON.stringify(coreOptions)}`);
+      console.log(`Complete acceptance: ${overlap ? 'overlap' : 'serial (insufficient spare budget for overlap)'}, browser sandboxes=${budget.workers}, core=${JSON.stringify(coreOptions)} (${core.mode})`);
       const acceptance = async () => { await launch('e2e', ['--workers', String(budget.workers)]); await launch('service', []); };
       if (!overlap) { await launch('core', coreOptions); await acceptance(); }
       else {

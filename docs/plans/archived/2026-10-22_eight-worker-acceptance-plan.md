@@ -1,5 +1,11 @@
 # Eight-worker acceptance benchmark
 
+**Disposition: retired without the 8/8 measurement.** [ADR 0050](../../adr/0050-acceptance-width-and-coverage-maintenance.md)
+caps browser sandboxes at four and lets bare `all` choose the core width
+automatically, so the opt-in eight-sandbox profile this plan wanted to measure no
+longer exists. The unchecked items below are retired, not completed. Wider core
+builds (up to twelve Nix cores) remain available.
+
 ## Goal
 
 Run fresh complete acceptance with eight core workers and eight browser sandboxes, overlapping only when conservative CPU/memory admission permits. Measure actual widths, preparation, execution and complete command time; preserve all coverage, deadlines, isolation and failure/settlement checks.

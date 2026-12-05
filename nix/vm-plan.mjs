@@ -5,14 +5,16 @@ import { scenarios } from '../e2e/scenarios.mjs';
 import { availableResources } from './resources.mjs';
 
 const GiB = 1024 ** 3;
-export const MAX_BROWSER_WORKERS = 8;
+export const MAX_BROWSER_WORKERS = 4;
+// Core worker counts tried, widest first, when `all` runs without explicit --jobs.
+export const AUTO_CORE_JOBS = Object.freeze([12, 8, 4, 2]);
+export const SERIAL_CORE_JOBS = 4;
 export const coverageIds = group => group === 'terminal' ? ['terminal/native-fonts-pty-touch-bounded-held-create-v3@production-pty'] : [...scenarios[group]];
 
 export function workerBudget({ requested, resources = availableResources() } = {}) {
-  if (requested !== undefined && (!Number.isInteger(requested) || requested < 1 || requested > MAX_BROWSER_WORKERS)) throw new Error('workers must be 1..8');
+  if (requested !== undefined && (!Number.isInteger(requested) || requested < 1 || requested > MAX_BROWSER_WORKERS)) throw new Error(`workers must be 1..${MAX_BROWSER_WORKERS}`);
   const capacity = Math.min(MAX_BROWSER_WORKERS, Math.floor(resources.cpus / 2), Math.floor((resources.memory - 2 * GiB) / (4 * GiB)));
-  // Wider execution is opt-in until measured; retain the four-sandbox default.
-  const workers = requested ?? Math.min(4, capacity);
+  const workers = requested ?? capacity;
   if (workers < 1 || workers > capacity) throw new Error('Insufficient VM budget: require 2 effective CPUs and 4GiB per lane, plus 2GiB host headroom');
   return { workers, cpus: workers * 2, memoryMiB: workers * 4096, resources,
     scope: 'Admission estimate, not a CPU/RSS reservation or machine-exclusive claim' };
@@ -34,6 +36,17 @@ export function combinedBudget(resources, vm, coreJobs) {
   return { overlap: resources.cpus >= cpuRequired && resources.memory >= memoryRequired,
     cpuRequired, memoryRequired, realization: { maxJobsPerClient: core.maxJobs, coresPerBuild: core.coresPerBuild },
     scope: 'Conservative admission estimate including realization, not a reservation' };
+}
+
+// Pick the widest core width whose realization still overlaps the browser and
+// deployment levels; when none fits, the levels run serially at a moderate width.
+export function selectCoreJobs(resources, vm, explicit) {
+  if (explicit !== undefined) return { jobs: explicit, mode: 'explicit', admission: combinedBudget(resources, vm, explicit) };
+  for (const jobs of AUTO_CORE_JOBS) {
+    const admission = combinedBudget(resources, vm, jobs);
+    if (admission.overlap) return { jobs, mode: 'auto-overlap', admission };
+  }
+  return { jobs: SERIAL_CORE_JOBS, mode: 'auto-serial', admission: combinedBudget(resources, vm, SERIAL_CORE_JOBS) };
 }
 
 export function validateRegistry(registry) {

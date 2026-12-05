@@ -23,8 +23,8 @@ From the physical Linux working-tree root:
 # Complete cacheable acceptance; bound independent Nix builders explicitly:
 nix flake check --max-jobs 1 --cores 4 -L
 
-# Normal fresh complete acceptance, if resources admit twelve/four overlap:
-nix run .#test -- all --workers 4 --jobs 12
+# Normal fresh complete acceptance; widths are selected automatically:
+nix run .#test -- all
 # Or execute the three levels separately:
 nix run .#test -- core
 nix run .#test -- e2e
@@ -491,37 +491,26 @@ fallback, dependency-marker rewrite or cross-checkout dependency symlink.
 
 ## Coverage and resource admission
 
-For fresh complete acceptance, normally select explicit **four browser sandboxes /
-twelve core workers** with `nix run .#test -- all --workers 4 --jobs 12`, following
-the measured overlapping comparison below and [ADR 0035](adr/0035-twelve-core-acceptance-experiment.md).
-Overlap currently requires an estimated **32 effective CPUs / 43 GiB available RAM**.
-Confirm headroom and coordinate other resource-consuming runs first; admission
-estimates are not machine-wide reservations. If twelve/four would serialize levels,
-use `all --workers 4 --jobs 4` (estimated 16 CPUs / 27 GiB for overlap), or a smaller
-supported budget if necessary, and state the concrete resource/concurrency reason.
-Record requested/effective widths and admission from `selection.json` and level
-reports. A read-only reviewer alone does not justify reducing concurrency; a focused
-`core --jobs 2` example is not the full-acceptance recommendation. Never bypass
-admission or increase deadlines.
+For fresh complete acceptance run bare `nix run .#test -- all`
+([ADR 0050](adr/0050-acceptance-width-and-coverage-maintenance.md)). It admits up to
+**four browser sandboxes** from effective CPU/memory, then tries core widths
+**12, 8, 4 and 2** in that order and uses the first whose combined estimate still
+lets core overlap the browser and deployment levels. If none fits, the levels run
+serially with four core workers. With four browser sandboxes, overlap is estimated
+at **32 CPUs / 43 GiB** for twelve core workers, **24 / 35** for eight and **16 / 27**
+for four. `selection.json` records the budget, the chosen core options and whether
+they were automatic (`auto-overlap`, `auto-serial`) or `explicit`.
 
-This is invocation guidance, not a change to runner defaults: bare `all` uses two
-core workers when overlapping (four when serialized), while browser width is
-resource-admitted. Pass both flags explicitly for the measured twelve/four profile.
-The Acceptance editor template and existing user-owned profiles are not migrated.
+Coordinate other resource-consuming runs first; admission estimates are not
+machine-wide reservations. Pass explicit `--workers 1..4` / `--jobs 1..32` only with
+a concrete resource or concurrency reason, and record it. A read-only reviewer
+alone does not justify reducing concurrency; a focused `core --jobs 2` example is
+not a full-acceptance selection. Never bypass admission or increase deadlines.
+The Acceptance editor template keeps its explicit four/four profile so its declared
+budget stays accurate; existing user-owned profiles are not migrated.
 Nix `--max-jobs` / `--cores` control realization; the original builder's
-`NIX_BUILD_CORES` also caps effective core file workers. Fresh core selections
-with an explicit `--jobs` above four request up to twelve Nix cores per build;
-without that selection the four-core allocation is unchanged.
-
-Explicit `all --workers 8 --jobs 8` is an opt-in scaling experiment, not a new
-recommended default or a measured speedup; [ADR 0032](adr/0032-opt-in-acceptance-widths-and-reviewed-test-batches.md)
-records this bounded extension of ADR 0025's scheduling ceiling. Browser widths through eight are
-supported explicitly; automatic browser admission remains capped at four. The
-8/8 overlap estimate includes two eight-core core builders, eight browser
-sandboxes, and worker memory: **32 effective CPUs / 51 GiB available RAM**.
-Insufficient combined headroom serializes the levels normally. For an overlapping
-benchmark, wait for admission rather than accepting that serial execution as
-8/8-overlap evidence. Do not bypass resource estimates or change deadlines.
+`NIX_BUILD_CORES` also caps effective core file workers. Core selections above four
+workers request up to twelve Nix cores per build.
 
 Report the full command's end-to-end wall time, including any realization within
 that command, plus separately available prerequisite-preparation and test-execution
@@ -565,9 +554,8 @@ Git history retains it.
   cwd is writable, not filesystem-isolated, and source-relative writes remain a
   blocker. Large-operations and model-speed-lifecycle retain unresolved E holds
   pending stronger timeout-settlement/resource and asynchronous-teardown evidence.
-- Browser fresh full execution admits explicit **1..8 concurrent group sandboxes**
-  (automatic selection remains capped at four), estimating
-  2 CPUs/4 GiB per group plus 2 GiB host headroom. `--workers 1..8` refuses an
+- Browser fresh full execution admits **1..4 concurrent group sandboxes**,
+  estimating 2 CPUs/4 GiB per group plus 2 GiB host headroom. `--workers 1..4` refuses an
   insufficient budget; focused groups default to one. Each weighted queue is serial,
   and each group acquires a new sandbox/process environment, not another lane in a
   shared network namespace.
