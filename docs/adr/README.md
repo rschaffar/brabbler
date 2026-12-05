@@ -18,7 +18,7 @@ short summary, and its full original text is in Git history.
 
 | ADR | Decision | Status |
 | --- | --- | --- |
-| [0001](0001-isolate-project-command-environments.md) | Isolate project command environments from the web host | Revised by the SDK subprocess hygiene amendment in 0033 |
+| [0001](0001-isolate-project-command-environments.md) | Isolate project command environments from the web host | Revised by 0049 |
 | [0002](0002-chat-only-tool-selection.md) | Chat only is a persisted resource policy | Accepted |
 | [0003](0003-built-in-subagent-toggle.md) | Built-in sub-agent activation and extension precedence | Accepted; the Plugins settings surface it mentions was later removed (see 0046) |
 | [0004](0004-enabled-models-toggles.md) | Model switches make minimal `enabledModels` edits | Accepted |
@@ -73,10 +73,11 @@ The current Git plugin rules are maintained in the [Git plugin guide](../git-wor
 | [0026](0026-request-and-file-reference-boundaries.md) | Request-header guard and transcript file-reference boundaries | Accepted |
 | [0027](0027-file-split-workspaces.md) | File split workspaces and edit ownership | Accepted |
 | [0030](0030-browser-backed-ssh-agent.md) | Browser-backed SSH signing | Superseded by 0033, then 0039 |
-| [0033](0033-process-wide-ssh-agent.md) | Runtime-wide SSH routing and per-key browser verification | Superseded by 0039, except its SDK subprocess hygiene amendment |
+| [0033](0033-process-wide-ssh-agent.md) | Runtime-wide SSH routing and per-key browser verification | Superseded by 0039 and 0049 |
 | [0037](0037-portable-default-on-web-authentication.md) | Portable, default-on web authentication | Accepted |
 | [0038](0038-prebuilt-application-archive.md) | Prebuilt application archive and owned SDK runtime | Accepted |
-| [0039](0039-remove-browser-ssh.md) | Remove browser SSH signing and managed agent selection | Accepted |
+| [0039](0039-remove-browser-ssh.md) | Remove browser SSH signing and managed agent selection | Accepted; locator filtering revised by 0049 |
+| [0049](0049-sdk-command-environment-patch.md) | Filter the login secret from SDK child processes with a pinned install-time patch | Accepted |
 | [0042](0042-browser-memory-lifetimes.md) | Browser-owned memory lifetimes | Accepted |
 
 ## Review notebooks
@@ -104,5 +105,5 @@ The current Git plugin rules are maintained in the [Git plugin guide](../git-wor
 - **Former second ADR 0041**, "BTW is a presentation relationship", is now
   [ADR 0047](0047-tool-enabled-btw-conversations.md).
 
-New records take the next free number. 0049 (SDK command environment) and
-0051 (test lane headers, see `.scratch/test-lane-headers/`) are reserved.
+New records take the next free number. 0051 (test lane headers, see
+`.scratch/test-lane-headers/`) is reserved.

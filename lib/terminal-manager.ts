@@ -47,10 +47,9 @@ function registry(): Map<string, TerminalRecord> {
 function shellEnvironment(): Record<string, string> {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
-    // Keep the inherited native/forwarded SSH socket, not server login secrets
-    // or a retired private control locator.
+    // Keep the inherited native/forwarded SSH socket, not the server login secret.
     const comparableKey = process.platform === "win32" ? key.toUpperCase() : key;
-    if (value !== undefined && comparableKey !== "BRABBLER_PASSWORD" && comparableKey !== "BRABBLER_SSH_RUNTIME") env[key] = value;
+    if (value !== undefined && comparableKey !== "BRABBLER_PASSWORD") env[key] = value;
   }
   env.TERM = "xterm-256color";
   env.COLORTERM = "truecolor";

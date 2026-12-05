@@ -2,15 +2,15 @@
 /* Generated from public SDK 1.8.0 dist bytes; no SDK source vendoring. */
 module.exports = {
   "schemaVersion": 1,
-  "patchId": "brabbler-sdk-command-env-1.8.0-v2",
+  "patchId": "brabbler-sdk-command-env-1.8.0-v3",
   "packageName": "@earendil-works/pi-coding-agent",
   "packageVersion": "1.8.0",
   "packageJsonSha256": "c6cea1d1b7290cd596285ca4037deccb9c9a1e68ed801daa80ba6faea12874e8",
   "scope": "Twelve pinned modular SDK targets, including clipboard/browser helpers and RpcClient launch; excludes interactive-UI-only direct spawns, CLI/RPC bundles and arbitrary extension Node.js.",
   "helper": {
     "path": "dist/utils/brabbler-command-env.js",
-    "content": "/** Brabbler child-command environment policy, pinned to SDK 1.8.0.\n * Install-time downstream patch; never imported from the application runtime.\n * This is hygiene, not an extension sandbox. Filter only the final child copy:\n * explicit empty environments stay empty, and SSH/account/session values survive.\n */\nexport function sdkCommandEnvironment(source = process.env, platform = process.platform) {\n    const environment = { ...source };\n    for (const key of Object.keys(environment)) {\n        const name = platform === \"win32\" ? key.toUpperCase() : key;\n        if (name === \"BRABBLER_PASSWORD\" || name === \"BRABBLER_SSH_RUNTIME\") delete environment[key];\n    }\n    return environment;\n}\n",
-    "sha256": "4e4676eef2651dc3339089144b8447694d3da7bbbaabc7194120756f74de5137"
+    "content": "/** Brabbler child-command environment policy, pinned to SDK 1.8.0.\n * Install-time downstream patch; never imported from the application runtime.\n * This is hygiene, not an extension sandbox. Filter only the final child copy:\n * explicit empty environments stay empty, and SSH/account/session values survive.\n */\nexport function sdkCommandEnvironment(source = process.env, platform = process.platform) {\n    const environment = { ...source };\n    for (const key of Object.keys(environment)) {\n        const name = platform === \"win32\" ? key.toUpperCase() : key;\n        if (name === \"BRABBLER_PASSWORD\") delete environment[key];\n    }\n    return environment;\n}\n",
+    "sha256": "eba1b52ad0db6175c915c27673593046c8f661b6995d224e054f83bba32c4a6c"
   },
   "files": [
     {

@@ -3,11 +3,10 @@
 Brabbler's downstream SDK patch owns twelve modular SDK distribution targets, not a
 sandbox for extensions or a repair of Pi's standalone CLI/RPC bundles. It keeps
 normal `SSH_AUTH_SOCK`, explicit isolation, provider/account configuration and Pi
-session metadata, while removing `BRABBLER_PASSWORD` and the retired
-`BRABBLER_SSH_RUNTIME` locator only from final child-process environment copies.
-The trusted supervised Next worker continues to receive its login password.
-The locator is still scrubbed defensively; no managed SSH runtime is created or
-consumed. Removing browser SSH does not remove this command-secret protection.
+session metadata, while removing `BRABBLER_PASSWORD` only from final child-process
+environment copies. The trusted supervised Next worker continues to receive its
+login password. [ADR 0049](adr/0049-sdk-command-environment-patch.md) records the
+decision; the retired browser-SSH runtime locator is no longer filtered.
 
 ## Installation and verification
 
@@ -35,10 +34,11 @@ states; a half-edited/unknown module is not a repairable state. The helper is
 published before any module that imports it. Reapplying a complete patch performs
 no writes.
 
-`--check` and `checkSdkCommandEnvironment()` only read. They require the v2
+`--check` and `checkSdkCommandEnvironment()` only read. They require the v3
 policy, exactly twelve target recipes, all twelve patched hashes and the exact
 helper; originals, missing helpers and known mixtures refuse. A former nine-target
-installation cannot pass this check. The launcher checks before worker spawning. It never patches installed packages or changes the server process environment. npm installs
+installation cannot pass this check, and neither can a v2 installation, whose helper
+also filtered the retired SSH locator; reinstall to apply v3. The launcher checks before worker spawning. It never patches installed packages or changes the server process environment. npm installs
 that deliberately omit lifecycle scripts will refuse startup until an authorized
 installation step applies the patch; they do not silently run an unpatched SDK.
 
