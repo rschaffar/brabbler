@@ -7,7 +7,9 @@ For a normal session, Chat only loads no extensions, skills, prompt templates,
 themes, or Pi base system prompt. Its exact system prompt is the ordered content
 of the context files discovered by Pi's default loader, including global and
 project `AGENTS.md`, `AGENTS.override.md`, and `CLAUDE.md` files. Pi Web does not
-add its own prefix, suffix, or current-working-directory text.
+add its own prefix, suffix, or current-working-directory text, with one exception:
+a Chat-only BTW conversation appends the fixed BTW relationship guidance after the
+context files ([ADR 0047](0047-tool-enabled-btw-conversations.md)).
 
 For a subagent whose resolved profile has no tools and has both resource-loading
 switches disabled, Chat only loads no extensions, skills, prompt templates,
