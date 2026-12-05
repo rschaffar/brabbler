@@ -1,4 +1,7 @@
-# BTW is a presentation relationship, not a chat-only capability policy
+# 0047 — BTW is a presentation relationship, not a chat-only capability policy
+
+- Status: Accepted. Originally filed as a second ADR 0041; renumbered to remove the
+  duplicate number.
 
 ## Decision
 
@@ -12,6 +15,6 @@ Source references remain inert historical text, not task delegation, source-card
 
 ## Consequences
 
-This supersedes the original chat-only BTW implementation choice. Older saved BTW chats can deliberately enable tools through normal controls without losing their identity or history. A separate conversation is not an OS or filesystem sandbox: source and BTW share a working directory, so writers must coordinate and follow worktree rules. Tool capabilities do not authorize remote operations, deployment, source approvals or automatic execution of quoted history.
+This supersedes the original chat-only BTW implementation choice, which had no ADR of its own. Older saved BTW chats can deliberately enable tools through normal controls without losing their identity or history. A separate conversation is not an OS or filesystem sandbox: source and BTW share a working directory, so writers must coordinate and follow worktree rules. Tool capabilities do not authorize remote operations, deployment, source approvals or automatic execution of quoted history.
 
 Mechanisms and user controls are maintained in the session, feature and native-tool guides.

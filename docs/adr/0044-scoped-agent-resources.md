@@ -1,6 +1,7 @@
 # ADR 0044: Scoped skill and extension selection
 
-- Status: Accepted decisions; automatic idle-application and pending-input policy superseded by [ADR 0045](0045-explicit-resource-application.md). Other contracts remain accepted. The documented installed-local pilot is implemented and verified; contemporaneous pending-proof language below is historical, not an active work queue.
+- Status: Accepted and implemented. The automatic idle-application and pending-input policy is superseded by [ADR 0045](0045-explicit-resource-application.md); the other decisions remain in force.
+- Related: [ADR 0046](0046-agent-resource-availability-only.md) keeps package management outside Brabbler.
 - Implementation record: [Scoped skills and extensions](../plans/archived/2026-11-16_skills-extensions-plan.md)
 - Configuration input: [Owner handoff](../plans/2026-11-16_pi-resource-configuration-handoff.md)
 
@@ -46,15 +47,10 @@ inferred winners. No historical-placement acknowledgement workflow is required.
 
 The global managed-catalog pilot uses separate inert version-1 JSON at
 `<agentDir>/resource-catalog.json` by default; see the
-[catalog contract](../agent-resource-catalog.md). Producer v1 has `version`, `groups`,
-`packages` and flat `resources`; group descriptions and package names are display
-metadata. Each package/resource declares `managedBy: "nix"`; global origin comes
-from admitted consumer context, not a root JSON scope/ownership claim. Resources
-are skills/extensions only, with relative packaged entry files and absolute
-standalone entry files. Only standalone resources carry a `group` field (key or
-null); packaged resources inherit their package parent. CodeGraph is an ungrouped mixed
-package, with its existing package root and skill-member paths preserved. Groups
-are flat, with at most one controlling parent for a package or standalone object.
+[catalog contract](../agent-resource-catalog.md), which owns the field schema. Global
+origin comes from admitted consumer context, not a root JSON scope/ownership claim.
+Resources are skills/extensions only. Groups are flat, with at most one controlling
+parent for a package or standalone object.
 Package members remain independently selectable; distribution implies no automatic
 dependency enablement. No new native Pi manifest fields or nested packages.
 
@@ -70,13 +66,11 @@ completion/provenance record atomically in `<agentDir>/brabbler/resource-prefere
 no separate native-data transaction or multi-phase journal is needed because Pi/Nix
 state is never rewritten. Unambiguous whole-package disablement imports as an Off
 package gate, including newly added members. Narrower evidence imports only proven choices. Ambiguity is an actionable
-error, not a complex inference/repair system. Exact evidence, transaction phases,
-legacy-writer handling, interruption recovery and rollback/re-upgrade still require
-implementation and verification. Imported native availability filters must not
+error, not a complex inference/repair system. Imported native availability filters must not
 remain a competing hidden Brabbler gate; this does not authorize changing native
 Pi's on-disk state or authored invocation metadata.
 
-## Consequences and open boundaries
+## Consequences and boundaries
 
 Management inventory must not import/execute extensions, install/fetch packages or
 create sessions. Inventory does not grant instruction/file-read authority. Disabled
@@ -91,19 +85,12 @@ Skills & extensions. Supported settings links do not create a generic third-part
 settings framework. New group/package gates control skills/extensions only; prompt
 templates and themes retain existing native handling and filters.
 
-Save choices immediately, but apply them by idle replacement after existing
-admitted work and accepted queues settle. Do not require closing the conversation,
-interrupt active effects, switch between model turns within a run, re-expand accepted
-text/images or replay work. Already consumed instructions cannot be erased. Refuse
-fresh HTTP/direct-SDK/extension input visibly before transformation while application
-is pending; do not add a hidden retry queue. Desired/applied state remains distinct,
-including blocked or indefinitely delayed application.
-
-Implement this as a small reusable idle-change coordinator over existing lifecycle
-ownership. Keep waiting/coalescing and desired/applied/error reporting separate from
-feature-specific application actions: future settings might use a setter instead of
-runtime replacement. Connect only skills/extensions in this feature; do not wire
-thinking depth or other settings, create parallel locks, or build a general task queue.
+Application timing is owned by [ADR 0045](0045-explicit-resource-application.md):
+saved choices apply to an existing conversation only through an explicit Apply.
+Already consumed instructions cannot be erased by applying a change. The
+original policy here (automatic idle replacement after admitted work settled, refusal
+of fresh input while application was pending, and a reusable idle-change coordinator)
+is superseded.
 
 For new forks, BTW conversations and children, copy the source's current own Session
 availability choices once at creation, not effective inherited values, historical
@@ -113,9 +100,10 @@ resource construction counts as admission only when its selected snapshot is fix
 before imports/factories. A child so admitted may still queue/start under that old
 snapshot after a preference change; that is pending application, not proof of a new
 selection. Queued children and held preflight count as owned work even if not
-streaming. Scheduler-time factory deferral/recopy is not required. This simple idle
-policy supersedes the earlier proposed fine-grained child/next-turn timing rules. SDK `extensionsOverride` runs after imports/factories. The owner accepts that
-initialization may occur: extension availability is practical suppression of normal
+streaming. Scheduler-time factory deferral/recopy is not required.
+
+SDK `extensionsOverride` runs after imports/factories, so extension initialization
+may occur: extension availability is practical suppression of normal
 session contributions, not a non-circumventable guard. Filter whole optional extension
 records to remove advertised tools, commands, snippets/guidelines, ordinary session
 handlers and their dynamic resource contributions. Do not describe this as unloading
@@ -129,16 +117,10 @@ the earlier pre-import exclusion and non-bypassable availability requirements. D
 maintain a heavyweight SDK provenance/loader patch solely to enforce them. No SDK
 patch or monkeypatch is approved. Normal logical parent gates and native diagnostics
 remain required; unsupported/ambiguous catalog bindings need honest diagnostics,
-not guessed ownership, arbitrary file access or a copied discovery framework. Production admission,
-native-enabled replacement and failure recovery still require executed proof;
-approving this bounded implementation does not certify runtime support.
+not guessed ownership, arbitrary file access or a copied discovery framework.
 
-The detailed migration protocol and executable admission/settlement ownership remain
-open implementation/proof obligations, not additional timing-policy decisions. The global metadata agreement does not approve a project metadata producer.
+The global metadata agreement does not approve a project metadata producer.
 Canonical Project trust reads may use the SDK's ordinary trust-lock directory
 metadata operations, including normal acquisition/release. This does not authorize
 changing trust decisions, native settings, package declarations or resource contents;
 reuse the existing trust authority rather than a separate parser or SDK patch.
-
-No live migration, configuration activation, publication or resource cleanup is
-implied by these decisions.

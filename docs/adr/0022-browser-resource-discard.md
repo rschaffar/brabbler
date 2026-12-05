@@ -1,6 +1,6 @@
 # ADR 0022: Explicit browser resource discard and loss acknowledgment
 
-- Status: Accepted direction through the user-approved worktree-manager-discard plan
+- Status: Accepted
 - Revises ADR 0021's manager integration gate and detached diagnostic-only treatment
 - Preserves ADRs 0014–0019 and ADR 0021's generic hosting, durability and no-replay boundaries
 

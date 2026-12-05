@@ -1,6 +1,6 @@
 # ADR 0015: Explicit cross-repository Git plugin tools
 
-- Status: Accepted by user request
+- Status: Accepted
 - Scope: Optional bundled Git Workflow plugin only; ADR 0014 remains in force
 
 ## Decision

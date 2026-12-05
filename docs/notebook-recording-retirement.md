@@ -51,7 +51,7 @@ cross-device synchronization. New guided reading does not create such entries.
 
 For source-level recovery, base commit
 `14d60757535e0ed78ff3753fda1372b0e4c47bbb` contains the retired implementation and
-[ADR 0036](adr/0036-guided-review-recording.md) records its old protocol. Running an
+the original text of ADR 0036 (`git show 2f63e05f:docs/adr/0036-guided-review-recording.md`) records its old protocol. Running an
 older version or restoring a service is a separate deliberate operation, not an
 automatic fallback. Work from copies rather than modifying originals blindly.
 

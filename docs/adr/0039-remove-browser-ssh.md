@@ -1,7 +1,7 @@
 # 0039 — Remove browser SSH signing and managed agent selection
 
 Date: 2026-10-31
-Status: Accepted and implemented. Core/static/plugin, installed browser/terminal and genuine deployment VM acceptance passed; the [completed removal plan](../plans/archived/2026-10-31_remove-browser-ssh-plan.md) records the scope. Local integration and deployment remain separate operations.
+Status: Accepted and implemented; the [completed removal plan](../plans/archived/2026-10-31_remove-browser-ssh-plan.md) records scope and acceptance evidence.
 
 ## Decision
 
@@ -51,27 +51,11 @@ application data; removal is not remote key revocation. Cleanup, host configurat
 service activation and any rollback remain separate operator actions. Browser-created
 keys are not converted into native SSH keys.
 
-## Verification boundary and assertion disposition
+## Verification boundary
 
-At base `fed9415359e3867a3c9bdd25801034d6e5c820ee`, all assertions in the removed
-browser SSH client/protocol/enrollment/registry/router/lease/migration/signing/
-notification tests and Settings fixtures belong exclusively to the retired
-feature. Their obligations and desktop/mobile virtual-authenticator, skew,
-handoff/unlock/recovery inputs are obsolete, not silently moved to mocks.
-
-Preserve mixed authentication, subprocess, native SDK and PTY obligations.
-`lib/next-launch.test.mjs` retains generic launcher/auth/wrapper/signal checks and
-adds real synthetic native-agent inheritance without managed sockets.
-`lib/sdk-command-env-launch.test.mjs` retains pre-spawn SDK refusal and trusted
-worker environments. Existing main/subagent, command-secret and PTY tests remain.
-`auth/local-cli-login-and-ssh-absence@en-desktop` preserves the former SSH suite's
-CLI setup/confirmation/overwrite/corruption/throttle/Basic/cookie/rotation chain,
-removes only retired SSH authorization assertions, and proves real browser login
-and removed UI/API/client traffic. It has a new receipt, not the old complete-chain
-identity. Live inventories retire the old SSH scenarios atomically; historical
-acceptance records stay historical.
-
-Complete verification still requires the common Nix core/static/plugin checks,
-all remaining installed browser/terminal groups and genuine deployment VM. No
-physical key, real forwarded agent, remote destination, host service or deployment
-is required or authorized by this decision.
+All assertions that belonged exclusively to the removed browser SSH client, protocol,
+enrollment, registry, router, lease, migration, signing and notification code are
+obsolete, not moved to mocks. Mixed authentication, subprocess, native SDK and PTY
+obligations are preserved; the removal plan maps them to their surviving tests.
+No physical key, real forwarded agent, remote destination, host service or
+deployment is required or authorized by this decision.

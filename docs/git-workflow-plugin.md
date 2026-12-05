@@ -166,6 +166,14 @@ relevant settings cancels them. Global disable still stops all new plugin calls.
 Related base/feature/removal checkouts must remain in the selected repository;
 registration and captured physical identity/state are rechecked before effects.
 
+An operation proceeds because its own authority and the exact current Git state
+permit it, not because other sessions are idle or their earlier operations are
+settled. Apart from cleanup's short-lived managed-directory reservation (see
+[Bounded cleanup](#bounded-cleanup)), there is no repository-wide reservation,
+cross-session busy gate or historical veto; two invocations may target the same
+repository, and genuinely overlapping writes contend on Git's native locks. This principle
+originates in the historical [ADR 0012](adr/0012-optimistic-git-invocations.md).
+
 - `git_commit`: `checkout`, `mode: files | staged`, exact `message`; Files also
   supplies literal whole-file paths. Files commits their full working contents,
   including unstaged edits, and preserves unrelated staging. Staged commits the
