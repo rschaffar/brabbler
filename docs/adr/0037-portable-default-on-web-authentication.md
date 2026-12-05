@@ -33,9 +33,9 @@ Home Manager defaults `requireAuth` to true. Explicit false emits the deliberate
 no-auth startup flag; a stronger required-auth setting must not silently lose to
 an opt-out. Maintained npm entry points use the same policy as the installed CLI.
 
-No-auth mode supplies no session-signing key or artificial signed cookie. Browser
-SSH key management continues to require genuine web login; it is unavailable in
-no-auth mode. Host/Origin/CSRF checks, request-header guard, file authorization,
+No-auth mode supplies no session-signing key or artificial signed cookie.
+(Browser SSH key management, which originally also required genuine web login,
+was removed by [ADR 0039](0039-remove-browser-ssh.md).) Host/Origin/CSRF checks, request-header guard, file authorization,
 Git policy and plugin approvals are unchanged. Password mode still needs HTTPS
 or a trusted encrypted transport beyond loopback.
 

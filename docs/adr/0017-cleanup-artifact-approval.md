@@ -1,6 +1,6 @@
 # ADR 0017: One-time cleanup artifact approval and reusable file/directory allowlist
 
-- Status: Accepted by user (2026-10-08)
+- Status: Accepted (2026-10-08)
 - Revises: ADR 0016's setting-only artifact authorization; other boundaries remain
 - Revised by: [ADR 0019](0019-nested-cleanup-artifacts.md), extending exact artifact paths below top level
 - Revised by: [ADR 0043](0043-integrated-worktree-ignored-files.md), adding explicit standing ignored-file authority only for integrated whole-worktree removal
@@ -10,8 +10,8 @@
 
 Ordinary development leaves both ignored directories and generated regular files.
 The initial `git_cleanup` implementation required every artifact to be a directory
-already named in user settings. In session `01a11bfd-8c1e-740e-bb50-a9129468b55c`,
-cleanup stopped at `.codegraph` before presenting an approval, while `next-env.d.ts`
+already named in user settings. In one observed cleanup,
+the operation stopped at `.codegraph` before presenting an approval, while `next-env.d.ts`
 could not be authorized even by editing the allowlist. A safety refusal without a
 usable approval path does not meet the integrated-worktree cleanup goal.
 
@@ -48,5 +48,6 @@ reservations, honest partial outcomes and no-force/no-rollback behavior remain.
 A user can approve one cleanup without opening Settings, or explicitly permit
 recurring artifacts such as `next-env.d.ts` alongside dependency/build directories.
 No blanket ignored-file authorization, new permission-writing tool or persistent
-approval grant is introduced. Strict standalone worktree removal, the CLI,
+approval grant is introduced. (ADR 0043 later adds an explicit, opt-in ignored-file
+policy limited to integrated whole-worktree removal.) Strict standalone worktree removal, the CLI,
 remote/publication boundaries and external-writer limitations are unchanged.

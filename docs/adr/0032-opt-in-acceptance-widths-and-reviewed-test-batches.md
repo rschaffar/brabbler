@@ -1,5 +1,9 @@
 # Opt-in acceptance widths and reviewed core batches
 
+- Status: Accepted; the recommended four/four profile below is superseded by
+  [ADR 0035](0035-twelve-core-acceptance-experiment.md), which also raises the
+  explicit core ceiling from eight to twelve.
+
 ## Decision
 
 Preserve ADR 0025's three mandatory levels, immutable package/source boundaries,
@@ -27,22 +31,12 @@ for explicitly requested experimental browser widths.
 
 ## Evidence and limits
 
-The reviewed batch admits 86 synthetic/read-only and 42 private-fixture/native
-files. It retains 64 unresolved original defaults and every prior explicit hold.
-New unreviewed files continue to default E. Substantive original test bodies and
-assertions are not weakened by scheduling classification.
-
-A separate instrumented Nix run checks native overlap and inotify-visible source
-changes plus final content/mode identity. This is bounded diagnostic evidence,
-not certification of restored mmap/external-hardlink writes, arbitrary host effects
-or escaped descendants; Nix remains the outer containment owner.
-
-A same-width, core-only 16-worker pair observed about 34% less command wall time;
-an earlier full four/four pair was slower. Later main compositions have separate
-complete acceptance, not relabelled comparison inputs. No full eight/eight pass,
-statistically repeated causal speedup, cold-cache promise, ARM or CI result is
-claimed. Exact observations and the narrowly authorized responsive-fixture wait
-correction are retained in the completed audit plan.
+New unreviewed files continue to default E. Scheduling classification never weakens
+substantive test bodies or assertions. Instrumented overlap checks are bounded
+diagnostic evidence, not certification of arbitrary host effects or escaped
+descendants; Nix remains the outer containment owner. No full eight-wide pass,
+repeated causal speedup, cold-cache, ARM or CI result is claimed. The completed audit
+plan retains the measured observations.
 
 ## Ownership
 

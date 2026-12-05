@@ -1,13 +1,12 @@
 # ADR 0019: Exact nested generated-artifact cleanup
 
-- Status: Accepted through the user's implementation request
+- Status: Accepted
 - Revised by: [ADR 0043](0043-integrated-worktree-ignored-files.md), adding explicit standing ignored-file authority only for integrated whole-worktree removal
 - Revises: [ADR 0017](0017-cleanup-artifact-approval.md), only its top-level-path restriction
 
 ## Context
 
-Session `01a11bed-6707-740e-bb50-a90b0d4b6438` completed local integration but
-cleanup refused `src/meetings/__pycache__` as an unknown resource before approval.
+In one observed session, local integration completed but cleanup refused `src/meetings/__pycache__` as an unknown resource before approval.
 Discovery discarded nested ignored paths, explicit selection rejected slashes,
 and selecting `src` correctly refused tracked source. Permissions could not fix
 this capability gap.
@@ -60,5 +59,4 @@ targets. Partial effects remain explicit, with no force, rollback or hidden retr
 The parent-metadata exception cannot prove absence of transient metadata-only
 activity after a completed deletion. External writers remain uncoordinated; the
 remaining check/use races for selected leaves and recursive artifact contents are
-not eliminated or advertised as an atomic snapshot. No deployment or cleanup of the original session's resources
-follows from this decision.
+not eliminated or advertised as an atomic snapshot.

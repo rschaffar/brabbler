@@ -4,9 +4,9 @@
 
 Keep the three mandatory Nix acceptance checks and real deployment boundary from
 ADR 0025. Overhaul ownership inside those checks, not the production environment
-or worker budget. The user authorized behavior-preserving production testability
-refactors, consolidation of overdone tests and retirement of internal test APIs
-and group names without adapters. Keep `core`, `e2e`, `service` and `all` entry
+or worker budget. Behavior-preserving production testability refactors,
+consolidation of overdone tests and retirement of internal test APIs and group
+names without adapters are in scope. Keep `core`, `e2e`, `service` and `all` entry
 points stable and update their in-repository callers.
 
 Test-only DOM dependencies have a separate private manifest/lock under
@@ -62,34 +62,13 @@ to StrictMode and owns event/storage globals and failure-safe disposal. Neither
 helper certifies native closure; DOM emulation never proves layout or real capture.
 Do not build a fake DOM or migrate runners by habit.
 
-### Bounded DOM outcome and remaining boundaries
+### Private DOM support
 
-Accept **`jsdom@27.0.1` pinned in private test support**, not the root manifest:
-the earlier focused Nix pilot passed real TSX, shared React identity, Strict
-Effects, events, storage and cleanup. A root devDependency would ship because the
-package's `node_modules` symlink exposes the full application module set. jsdom
-therefore lives only in `lib/testing/package.json` and its private lockfile.
-`nix/test-support.nix` built successfully without React or node-pty and is linked
-only at `lib/testing/node_modules` in private core/static workspaces. Root app
-dependency versions and the devshell preparation contract remain unchanged; the
-cache hash binds the changed package-inventory manifest. Focused Nix mounting
-checks verify the shared application React identity in this composition.
-
-Application source sets exclude test/fixture files and `lib/testing`; package
-exclusions agree. Realized package/closure inspection found no jsdom, own support
-helpers or test-support output in runtime. Input-graph probes cover application,
-fixture, classified-test and dependency changes, including support-only dependency
-changes leaving package/runtime identities unchanged. Complete candidate acceptance
-is a separate obligation, not inferred from these bounded packaging proofs.
-
-The three source checks in retired `hooks/model-switching.test.mjs` are replaced
-by strengthened actual production callbacks/loader tests in
-`hooks/useAgentSession.model-selection.test.mjs`, retaining Chromium bridges.
-Callback execution is not mounted React proof. Actual mounted GitExplorer/Move
-tests are now present without production changes; they deliver ignored-abort JSON
-and join failure cleanup. Focused Nix checks and independent stale-acceptance
-mutations exercise these owners. Broader full useAgentSession/FileViewer mounting
-is deferred. Other source-shape families are not all migrated.
+Pin jsdom only in the private test-support manifest under `lib/testing`, never in
+the root manifest, because the package's `node_modules` exposes the full application
+module set at runtime. Application and package source sets exclude test, fixture and
+`lib/testing` files. [Testing](../testing.md) records the current pinned version and
+the packaging checks.
 
 ### Activity's app-instance client owner
 
@@ -97,28 +76,13 @@ The first client-ownership pilot uses one inertly constructed Activity controlle
 per AppShell instance, shared through thin React adapters by Sidebar, Activity and
 Starred. It coordinates global running/review observation and exact receipt queues;
 it does not absorb catalogue/navigation, privacy/star persistence, selected-chat
-SSE/question submission, native SDK execution or Acceptance authority. Existing
-production projections and the server's receipt identities remain authoritative.
-
-Observation leases are reversible and share one visible 2500ms loop. Terminal
-admission closure/disposal is separate, with an awaitable join of body parsing,
-mutation drains and accepted catalogue callbacks. A root-owned microtask retainer
-check tolerates synchronous Strict Effects setup/cleanup/setup without terminally
-disposing the reused owner; actual root teardown still stops observation immediately.
-React cleanup initiates but cannot itself await asynchronous disposal. Failed or
-unconfirmed writes require accepted-poll reconciliation before retry, not another
-click or a successful-but-unconfirmed tight loop. Stale rendered actions cannot
-substitute newer completion/request tokens. Operational failures retain existing
-unavailable feedback; unexpected observer/subscriber defects remain visible errors.
-
-Real controller and mounted ActivityViews/notification-adapter tests own the client
-matrices. They do not claim full Sidebar/AppShell/router/metrics mounting, CSS,
-real touch/networking, server durability or SDK/process closure. Keep the actual
-browser/default/native bridges for those boundaries and an exact assertion/input
-migration map before reducing repeated viewport work. Contributor recipes and the
-current mechanism live in [Writing tests](../test-writing.md), Testing and Feature
-contracts; this is an Activity-only pilot, not automatic authorization to migrate
-every feature family.
+SSE/question submission, native SDK execution or Acceptance authority. Real
+controller and mounted view tests own its client matrices; browser/default/native
+bridges remain for layout, real networking, server durability and process closure,
+and an exact assertion/input migration map precedes any reduction of repeated
+viewport work.
+[Feature contracts](../feature-internals.md) describe the current mechanism. This is
+an Activity-only pilot, not automatic authorization to migrate every feature family.
 
 ## Fixtures, classification and evidence
 
@@ -185,10 +149,8 @@ and do not extrapolate warm local measurements to cold caches, CI or other hosts
 Migrate bounded families with meaningful red/green defects, native bridges and
 independent review before deleting old assertions. Keep conditional migrations and
 unresolved native holds explicit. Group splitting and immutable-seed adoption are
-deferred unless measured benefit warrants them. The independent native seed pilot
-checked real config/ref/registration/file/pack inode independence, but saved only
-~5.66ms (~13.4%) construction per fixture across seven balanced samples; this does
-not justify infrastructure against dominant capture/execution costs. No approved
+deferred unless measured benefit warrants them; [Testing](../testing.md) records
+the measured native seed pilot that did not justify new infrastructure. No approved
 snapshots are reused. Private source-variant Git/inventory instrumentation is
 operation-count evidence, not final-candidate timing or additive wall time; the
 stronger held-HEAD server guard is retained. Browser packing hints live in
@@ -204,14 +166,10 @@ not a historical plan's intermediate Pending labels. Keep scoped proofs and cold
 preparation separate from warm performance samples. This decision alone never
 certifies complete static/core/browser/service acceptance or a speedup.
 
-### Delivery disposition
+### Delivery
 
-The subsequent complete-ownership/browser-retirement task was accepted and
-integrated at `3f3944e06b83f497b306e8254e54e8cf80054d63`; its final correctness run
-covered 509 files / 4,171 tests, all 26 browser/terminal groups and the genuine VM.
-The user explicitly deferred the original matched four/four NET and Panel timing
-gates for that bounded finish. The failed timing pair remains visible, not waived
-into a claimed speedup. Deferred optimization/measurement belongs to the
-[core optimization plan](../plans/2026-10-26_core-test-optimization-plan.md).
-This task-specific disposition does not relax correctness, isolation, fresh native
-authority or the evidence required for future performance claims.
+The complete-ownership task was integrated after full acceptance; the deferred timing
+gates and optimization work belong to the
+[core optimization plan](../plans/2026-10-26_core-test-optimization-plan.md). That
+deferral does not relax correctness, isolation, fresh native authority or the evidence
+required for future performance claims.

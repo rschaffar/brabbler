@@ -1,7 +1,11 @@
 # ADR 0018: Size-independent Git operation reviews
 
-- Status: Accepted; implementation verified on the feature branch (integration/deployment separate)
+- Status: Accepted; review storage revised
 - Revises: ADR 0016 receipt presentation and ADR 0017 inventory resource budgets
+- Revised by: [ADR 0040](0040-git-backed-operation-reviews.md), which replaces the
+  permanent review-bundle store below with reviews regenerated from captured Git
+  objects. The size-independent approval scope, streamed Git preparation and
+  cleanup inventory decisions remain in force.
 
 ## Context
 

@@ -1,6 +1,6 @@
 # ADR 0014: Remove managed Git Workflow
 
-- Status: Accepted; removal integrated, surviving application subsequently accepted
+- Status: Accepted and implemented
 - Supersedes: managed Workflow product/runtime obligations in ADRs 0007–0013
 
 ## Decision
@@ -25,19 +25,11 @@ loading, independently of the removed Workflow.
 Existing private data and raw history remain untouched: no migration, pruning or
 cleanup is part of removal. This is not permission to change installed services,
 global configuration, credentials, repository lifecycle rules or remote state.
-Removal was integrated at `10f6a0f4193353bc8521f7cab98be40dcda227e3`, an ancestor
-of audited main `74c4fdaf659df2509a8ee3a452a82edaf3d5ff51`. This ancestry establishes
-integration, not historical approval provenance or installed-service activation.
-Rebuild/activation, publication and resource cleanup remain separately authorized.
-Current repository Git and isolated-build rules apply to subsequent work.
 
 The [archived removal plan](../plans/archived/2026-09-29_policy-driven-git-tools-plan.md)
-preserves source checkpoints and the failed final historical recheck. It does not
-claim a successful full rerun at that old tip. Later complete Nix acceptance at
-`532a17656be3f38c06dc19c774a206b6d4eadac8` covers the surviving application:
-516 core files / 4,243 tests, all 26 browser/terminal groups / 59 receipts and the
-genuine Home Manager deployment VM. Exact source, command and artifacts are in
-the [closure evidence index](../plans/README.md#closure-evidence).
+and the [closure evidence index](../plans/README.md#closure-evidence) hold the
+integration identities and acceptance evidence for the removal and the surviving
+application.
 
 This decision is the explicit retirement owner for remaining managed-Workflow
 obligations in the old session-workflow, agent-review, panel-UX, integrated-workflow,

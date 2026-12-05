@@ -1,9 +1,8 @@
 # ADR 0040: Git-backed operation reviews
 
-- Status: Accepted; implementation, independent review and complete original
-  acceptance are delivered and integrated. Old-history migration explicitly declined
-  on 2026-11-19; temporary converter retired from current source. Current-runtime
-  readability of converter-specific metadata is no longer a requirement.
+- Status: Accepted and implemented. Migration of old review history was declined;
+  the temporary converter is retired, and current code does not read
+  converter-specific metadata.
 - Revises: ADR 0018's permanent, repository-independent patch archive; preserves
   its size-independent approval scope.
 - Maintained owners: [metadata/API](../git-operation-review-metadata.md),
@@ -62,13 +61,11 @@ an application upgrade path. Reproducing conversion or reading its output requir
 matching historical software; current code neither reconstructs missing history from
 old patches nor interprets converter-only shapes as current review metadata.
 
-Legacy decoding never belongs in the application runtime dependency graph. The
-original sequence required verified real conversion before converter removal.
-The maintainer instead explicitly declined migration and approved repository-only
-retirement, accepting unavailable old diffs. The migration guide retains the exact
-tested historical revision and invocation. Old-store deletion and backup disposal
-still require separate bounded authorization. Unmigrated cards retain their outcome
-and an unsupported review placeholder; no production legacy bundle service remains.
+Legacy decoding never belongs in the application runtime dependency graph.
+Migration was declined, accepting that old diffs become unavailable. The migration
+guide retains the exact tested historical revision and invocation. Unmigrated cards
+retain their outcome and an unsupported review placeholder; no production legacy
+bundle service remains.
 
 ## Consequences and current boundary
 
@@ -88,8 +85,5 @@ retain the same renderer and approval scope. Legacy decoding and converter-outpu
 support stay in the matching historical source, outside current runtime composition. The
 [schema/API map](../git-operation-review-metadata.md) owns current interfaces.
 
-This decision and repository retirement claim no live conversion, deployment or
-data deletion. The recorded real-history rehearsal used a private copy and restored
-it; source acceptance is not live execution evidence. Existing stores, backups and
-private evidence remain retained under the migration guide's maintainer-owned
-retention boundary. No operational migration obligation remains open.
+Existing old review stores and backups are outside this decision; the migration
+guide describes their retention boundary. No migration obligation remains open.

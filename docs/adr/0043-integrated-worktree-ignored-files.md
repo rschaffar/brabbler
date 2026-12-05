@@ -1,6 +1,6 @@
 # ADR 0043: Explicit ignored-file disposal for integrated worktrees
 
-- Status: Accepted through the user's scoped design decisions and implementation request
+- Status: Accepted
 - Revises: [ADR 0017](0017-cleanup-artifact-approval.md) and
   [ADR 0019](0019-nested-cleanup-artifacts.md), only their mandatory exact-path
   authorization for every ignored artifact

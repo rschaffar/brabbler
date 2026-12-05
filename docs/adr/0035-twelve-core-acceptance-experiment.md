@@ -1,4 +1,8 @@
-# Twelve-core acceptance experiment
+# Twelve-core acceptance profile
+
+- Status: Accepted; the experiment concluded and the profile was adopted.
+- Revises: [ADR 0032](0032-opt-in-acceptance-widths-and-reviewed-test-batches.md)'s
+  explicit core ceiling and recommended profile.
 
 ## Decision
 
@@ -13,14 +17,12 @@ workers/four browser sandboxes require an estimated 32 effective CPUs and 43 GiB
 available memory to overlap. Insufficient headroom serializes levels normally;
 this estimate is not a reservation or measured RSS requirement.
 
-The user requested this experiment and conditional adoption if faster. A fresh,
-source-identical warm overlapping comparison passed complete acceptance in
-374.251s at four/four and 293.271s at twelve/four (21.64% less command wall time).
-Adopt explicit `all --workers 4 --jobs 12` as the standard recommended invocation
-when overlap is admitted, superseding only ADR 0032's four/four recommendation.
-Retain four/four as the resource fallback: the initial serialized twelve/four run
-took 517.175s, including 42.556s before core execution. Preserve bare-CLI automatic
-defaults, the Acceptance editor template and existing user-owned profiles/settings.
+A fresh, source-identical, warm overlapping comparison passed complete acceptance
+with about 22% less command wall time at twelve/four than at four/four. Adopt
+explicit `all --workers 4 --jobs 12` as the standard recommended invocation when
+overlap is admitted, superseding only ADR 0032's four/four recommendation. Retain
+four/four as the resource fallback when twelve core workers would serialize the
+levels. Preserve bare-CLI automatic defaults, the Acceptance editor template and existing user-owned profiles/settings.
 
 This is one warm pair on native x86_64 Linux, not a cold-cache, repeated statistical,
 ARM or CI guarantee. Serialization is valid acceptance, but not evidence of a

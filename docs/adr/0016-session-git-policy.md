@@ -1,9 +1,12 @@
 # ADR 0016: Own-project session Git policy and workflow choices
 
-- Status: Accepted; Pi Web implementation integrated at `ead699c`, evidence and separate Nix handoff in the [archived plan](../plans/archived/2026-10-08_session-git-policy-plan.md)
+- Status: Accepted and implemented; evidence in the [archived plan](../plans/archived/2026-10-08_session-git-policy-plan.md)
 - Scope: Optional bundled Git plugin; ADR 0014 remains in force
 - Revises: ADR 0015's settings hierarchy, not cross-repository operation support
-- Follow-up: [ADR 0017](0017-cleanup-artifact-approval.md) replaces the setting-only artifact authority below with one-time approval plus a reusable file/directory allowlist.
+- Revised by:
+  - [ADR 0017](0017-cleanup-artifact-approval.md), [ADR 0019](0019-nested-cleanup-artifacts.md) and [ADR 0043](0043-integrated-worktree-ignored-files.md): cleanup artifact authority. The "user-owned permitted-directory setting" below is replaced by one-time approval, an exact-path allowlist and the opt-in ignored-file policy.
+  - [ADR 0018](0018-size-independent-git-reviews.md) and [ADR 0040](0040-git-backed-operation-reviews.md): how operation reviews are stored and presented.
+- The current rules are maintained in the [Git plugin guide](../git-workflow-plugin.md).
 
 ## Decision
 
@@ -13,7 +16,7 @@ Keep workflow choices separate from action permissions. Every workflow choice su
 
 Expose current effective values and origins in the UI, a read-only `git_policy` tool and request-local plugin context refreshed for each model request. No policy snapshot is persisted as a user instruction, and settings are not reconstructed from compacted or branched conversation history. Tools independently resolve/recheck policy. Global disable remains authoritative. The harness is not an OS sandbox for shell access.
 
-Workflow Ask is not an exact-operation approval. Applicable instructions must recognize the shared `pi-web:git-policy/v1` contract before saved intent replaces their mandatory questions. Exact-action Ask belongs to the tool card, not an equivalent preceding `ask_user` question. No settings change authorizes this implementation session to skip its current lifecycle.
+Workflow Ask is not an exact-operation approval. Applicable instructions must recognize the shared `pi-web:git-policy/v1` contract before saved intent replaces their mandatory questions. Exact-action Ask belongs to the tool card, not an equivalent preceding `ask_user` question.
 
 ## Consequences
 

@@ -6,13 +6,13 @@ Reject externally supplied Next revalidation headers before framework request di
 
 ## Early request guard
 
-Pinned Next 16.4.2 skips middleware/proxy when `x-prerender-revalidate` matches the build preview ID. The distributed `.next` contains that ID, so it is not an authentication secret. Authentication in `proxy.ts` must not be bypassable by knowledge of a build artifact.
+Next 16.4 (16.4.2 when this was decided) skips middleware/proxy when `x-prerender-revalidate` matches the build preview ID. The distributed `.next` contains that ID, so it is not an authentication secret. Authentication in `proxy.ts` must not be bypassable by knowledge of a build artifact.
 
 `bin/request-header-guard.js` installs an idempotent, process-local wrapper on HTTP and HTTPS server `emit` methods before Next loads. It rejects either `x-prerender-revalidate` or `x-prerender-revalidate-if-generated` by **presence**, independent of value, case or duplicates. Guarded `request`, `checkContinue`, `checkExpectation`, `upgrade` and `connect` dispatch never reaches framework listeners. Ordinary events retain their arguments, receiver and return/error semantics. This intentionally intercepts server dispatch, not EventEmitter globally: prepending a listener alone would not stop later listeners.
 
 Guard-generated denials are 400, no-store and connection-closing, without logging header values. Upgraded/CONNECT sockets flush the denial and then destroy both halves, even if a peer withholds EOF. Node's own HTTP parser/Expect handling can reject earlier; unsupported expectations without a handler receive Node's 417, and Node may send 100 Continue before dispatching a request. Neither case permits application dispatch. This is not a claim that all malformed HTTP receives the guard's headers/status.
 
-The installed launcher passes an absolute `--require` path through `getNextNodeArgs`, retaining the RISC-V flag and existing Next CLI/process lifecycle. The four root npm dev/start scripts use `bin/next-cli.js`, which loads the guard before Next and puts its absolute preload path in `process.execArgv`. Next 16.4.2 reconstructs dev-worker NODE_OPTIONS from those options, preserving the preload for replacement workers; regressions exercise that actual formatter and new Node processes. No custom server, reverse-proxy dependency, preview-ID extraction, startup manifest rewrite, unsafe store permission or warn-and-continue rotation is introduced.
+The installed launcher passes an absolute `--require` path through `getNextNodeArgs`, retaining the RISC-V flag and existing Next CLI/process lifecycle. The four root npm dev/start scripts use `bin/next-cli.js`, which loads the guard before Next and puts its absolute preload path in `process.execArgv`. Next 16.4 reconstructs dev-worker NODE_OPTIONS from those options, preserving the preload for replacement workers; regressions exercise that actual formatter and new Node processes. No custom server, reverse-proxy dependency, preview-ID extraction, startup manifest rewrite, unsafe store permission or warn-and-continue rotation is introduced.
 
 Direct invocation of the dependency's bare `next` executable, arbitrary custom servers/embedders and standalone output launched outside these entrypoints are **not protected by this launch boundary**. They are not supported serving entrypoints for this application. An independent external authentication proxy remains useful defense in depth, not a prerequisite for this fix. Reassess this adapter and its propagation tests on Node/Next upgrades.
 
@@ -43,4 +43,6 @@ Opaque incidental historical references may stop opening; an intentional user/as
 
 ## Verification
 
-Core regressions cover HTTP/HTTPS dispatch, synthetic protected processors, duplicate/empty headers, Expect/native rejection, upgraded socket settlement, launcher/RISC-V/npm/dev-worker propagation, explicit reference sources, literal-path identity, branch attribution and real route denial before filesystem work. Packaged state acceptance checks actual launcher header rejection without reading preview secrets. Packaged Markdown acceptance uses UUID sessions and safe sentinel files proven outside all admitted roots, exercising real reads/denials and interactive read-only source-link navigation. It verifies watcher updates/tab reopening issue no forbidden edit/Git probes, Edit/Save controls stay absent, direct refusals remain intact and no new file root is admitted. The harness keeps unfiltered console errors. Complete acceptance and retained evidence follow [Testing](../testing.md).
+Re-assess the request guard whenever Next.js is upgraded. Core and packaged
+acceptance owners for the guard and the file-reference boundary are described in
+[Testing](../testing.md).
