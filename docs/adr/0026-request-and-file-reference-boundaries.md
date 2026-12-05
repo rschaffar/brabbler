@@ -43,6 +43,6 @@ Opaque incidental historical references may stop opening; an intentional user/as
 
 ## Verification
 
-Re-assess the request guard whenever Next.js is upgraded. Core and packaged
-acceptance owners for the guard and the file-reference boundary are described in
-[Testing](../testing.md).
+Core regressions cover HTTP/HTTPS dispatch, synthetic protected processors, duplicate/empty headers, Expect/native rejection, upgraded socket settlement, launcher/RISC-V/npm/dev-worker propagation, explicit reference sources, literal-path identity, branch attribution and real route denial before filesystem work. Packaged state acceptance checks actual launcher header rejection without reading preview secrets. Packaged Markdown acceptance uses UUID sessions and safe sentinel files proven outside all admitted roots, exercising real reads/denials and interactive read-only source-link navigation. It verifies watcher updates/tab reopening issue no forbidden edit/Git probes, Edit/Save controls stay absent, direct refusals remain intact and no new file root is admitted. The harness keeps unfiltered console errors. Complete acceptance and retained evidence follow [Testing](../testing.md).
+
+Re-assess the request guard whenever Next.js is upgraded.

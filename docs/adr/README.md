@@ -20,7 +20,7 @@ short summary, and its full original text is in Git history.
 | --- | --- | --- |
 | [0001](0001-isolate-project-command-environments.md) | Isolate project command environments from the web host | Revised by the SDK subprocess hygiene amendment in 0033 |
 | [0002](0002-chat-only-tool-selection.md) | Chat only is a persisted resource policy | Accepted |
-| [0003](0003-built-in-subagent-toggle.md) | Built-in sub-agent activation and extension precedence | Accepted |
+| [0003](0003-built-in-subagent-toggle.md) | Built-in sub-agent activation and extension precedence | Accepted; the Plugins settings surface it mentions was later removed (see 0046) |
 | [0004](0004-enabled-models-toggles.md) | Model switches make minimal `enabledModels` edits | Accepted |
 | [0005](0005-built-in-subagent-disable.md) | Built-in sub-agents are switched off in settings, not shadow files | Accepted |
 | [0006](0006-provider-account-binding.md) | Provider credentials bind to sessions, not a global active account | Accepted |
@@ -41,7 +41,7 @@ short summary, and its full original text is in Git history.
 | [0014](0014-remove-managed-git-workflow.md) | Remove the managed Git Workflow | Accepted |
 | [0015](0015-cross-repository-git-plugin-tools.md) | Git plugin tools may target any explicitly selected local repository | Revised by 0016 (settings hierarchy) |
 | [0016](0016-session-git-policy.md) | Own-project session Git policy and workflow choices | Revised by 0017, 0018, 0019, 0040, 0043 |
-| [0017](0017-cleanup-artifact-approval.md) | One-time cleanup artifact approval and exact-path allowlist | Revised by 0019, 0043 |
+| [0017](0017-cleanup-artifact-approval.md) | One-time cleanup artifact approval and exact-path allowlist | Revised by 0018, 0019, 0043 |
 | [0018](0018-size-independent-git-reviews.md) | Size-independent Git operation reviews | Revised by 0040 (review storage) |
 | [0019](0019-nested-cleanup-artifacts.md) | Exact nested generated-artifact cleanup | Revised by 0043 |
 | [0021](0021-standalone-project-cleanup.md) | Bounded standalone project cleanup operations | Revised by 0022 |

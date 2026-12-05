@@ -77,15 +77,17 @@ create sessions. Inventory does not grant instruction/file-read authority. Disab
 skill instructions may be inspected after independent source/trust/path/profile and
 file-access admission, limited to the skill's Markdown and contained Markdown
 references. Inspection neither enables the skill nor opens arbitrary browsing. Desired
-selection must remain distinct from genuinely applied selection; the feature guide
-owns the row wording. Git Workflow, Session Launch and Acceptance retain their existing
+selection must remain distinct from genuinely applied selection. The accepted
+compact enabled row is “✓ Included in next-turn selection”, without a permission
+warning subtitle. Git Workflow, Session Launch and Acceptance retain their existing
 scoped operation permissions/settings under “Built-in features”, separate from
 Skills & extensions. Supported settings links do not create a generic third-party
 settings framework. New group/package gates control skills/extensions only; prompt
 templates and themes retain existing native handling and filters.
 
 Application timing is owned by [ADR 0045](0045-explicit-resource-application.md):
-saved choices apply to an existing conversation only through an explicit Apply. The
+saved choices apply to an existing conversation only through an explicit Apply.
+Already consumed instructions cannot be erased by applying a change. The
 original policy here (automatic idle replacement after admitted work settled, refusal
 of fresh input while application was pending, and a reusable idle-change coordinator)
 is superseded.

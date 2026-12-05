@@ -34,7 +34,7 @@ entry points from this tree do not. A separately installed Pi CLI is untouched.
 
 Apply exclusion only to a physical, exclusively owned app dependency subtree.
 Pin the upstream SDK manifest and full bundle inventory/content digest. Accept
-only the known Node shebang substitutions resolving to the current Node executable,
+only the three known Node shebang substitutions resolving to the current Node executable,
 as required by the Nix npm hook; retain all other bytes in the digest.
 Refuse unknown bytes, shared/aliased installs or interrupted partial removal.
 Stage the verified tree by same-directory rename before removal. Recovery is a

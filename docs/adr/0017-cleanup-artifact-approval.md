@@ -2,6 +2,7 @@
 
 - Status: Accepted (2026-10-08)
 - Revises: ADR 0016's setting-only artifact authorization; other boundaries remain
+- Revised by: [ADR 0018](0018-size-independent-git-reviews.md), removing inventory resource budgets
 - Revised by: [ADR 0019](0019-nested-cleanup-artifacts.md), extending exact artifact paths below top level
 - Revised by: [ADR 0043](0043-integrated-worktree-ignored-files.md), adding explicit standing ignored-file authority only for integrated whole-worktree removal
 - Implementation: [cleanup artifact plan](../plans/archived/2026-10-08_cleanup-artifact-approval-plan.md)

@@ -1,6 +1,6 @@
 # ADR 0021: Bounded standalone project cleanup operations
 
-- Status: Accepted direction through the approved project-worktree-manager plan
+- Status: Accepted
 - Preserves ADRs 0014–0019
 
 ## Decision
