@@ -536,9 +536,9 @@ files still warn and fail closed to **E**, never disappear. The live review cont
 requires an explicit isolation rationale or justified E hold for each new file;
 `nix/test-design.mjs` enforces that requirement without weakening runtime fallback.
 Live F/N/E entries in `nix/test-lanes.json`, including `manifest.holds` for explicit
-unresolved E reasons, own current classification. The immutable
-`nix/test-lanes-audit-2026-10-22.json` records its historical revision, not current
-filenames, lanes, estimates or bodies.
+unresolved E reasons, own current classification. The 2026-10-22 audit snapshot was
+retired from the tree ([ADR 0050](adr/0050-acceptance-width-and-coverage-maintenance.md));
+Git history retains it.
 
 - Core desired workers: **8**; `--jobs` accepts canonical **1..32**. Effective workers
   respect CPU affinity/quota, Nix allocation and memory: 1 GiB reserve plus 2 GiB
@@ -829,13 +829,13 @@ red/green checks, failures, artifacts and scope live in the
 
 ### Audited default-exclusive batches
 
-The 2026-10-22 audit covers 192 formerly default-exclusive files (189 from the
-measured core run plus three incoming scratchpad files). The hash-bound verdicts,
-file-specific reasons, helper evidence and explicit unresolved holds are retained
-in `nix/test-lanes-audit-2026-10-22.json`. Exactly **86 F / 42 N** files enter the
-existing pool; **64** remain default-E. Existing manifest entries, substantive test
-bodies, per-file serial cases, deadlines and resource admission are unchanged.
-`lib/test-lanes-audit.test.mjs` protects the reviewed selection and holds.
+The 2026-10-22 audit covered 192 formerly default-exclusive files (189 from the
+measured core run plus three incoming scratchpad files). Exactly **86 F / 42 N**
+files entered the existing pool; **64** remained default-E. Existing manifest
+entries, substantive test bodies, per-file serial cases, deadlines and resource
+admission were unchanged. The hash-bound audit snapshot and its guard test were
+later retired; read them with
+`git show 3733c774:nix/test-lanes-audit-2026-10-22.json`.
 
 These are scheduling reviews, not a blanket claim that all native effects are
 safe. Process-local mocks are isolated by existing file workers; native promotions

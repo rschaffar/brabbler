@@ -194,8 +194,9 @@ native/default/browser bridge, unique retained failure and delete/split/retain
 verdict. Preserve materially distinct physical/authority inputs and dependent
 ordering. After review, thin/remove/replace journeys or groups without preserving
 historical counts as targets. Changed bodies need truthful fresh IDs and atomic
-inventory/dispatch/definition/validator updates; reject retired IDs before their
-callbacks execute. No old complete-chain receipt for a shorter body, skipped inputs,
+inventory/dispatch/definition/validator updates. The exact expected scenario set
+rejects retired IDs before their callbacks execute; no per-ID retirement test list
+is kept. No old complete-chain receipt for a shorter body, skipped inputs,
 expectations harvested from successes or replayed native authority.
 
 For example, exhaustive real palette-control and actual first-paint-script tests
