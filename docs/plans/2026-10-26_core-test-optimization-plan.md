@@ -391,8 +391,9 @@ fresh combined evidence, not a changed label. Preserve all native deadlines and
 settlement checks. A non-pass is diagnosed from its exact logs; no unchanged retries,
 filtering, assertion weakening, backgrounded native work or deadline inflation.
 
-Eight workers is already a supported opt-in capacity experiment under ADR0032,
-not code work removed or a new default. Evaluate separately if requested; never
+(Superseded: ADR 0050 now selects core widths automatically and caps browser
+sandboxes at four.) Eight workers was a supported opt-in capacity experiment under
+ADR0032, not code work removed or a new default. Evaluate separately if requested; never
 compare eight-worker candidate timings with a four-worker baseline as an algorithmic
 speedup. More workers cannot be assumed safe/free for native timing-sensitive cases.
 

@@ -61,6 +61,9 @@
   use up to twelve Nix cores per build when wider core selections are admitted.
 - Admission remains an estimate, not a reservation. Coordinating other heavy
   workloads is still the operator's job, and deadlines never change with width.
+  The browser level re-checks its sandbox budget against live resources when it
+  starts; on a host just above an overlap threshold, competing load can still make
+  that check refuse, exactly as with explicit wide flags before.
 - A browser-suite refactor no longer has to keep source text matching a regular
   expression. The cost is that helper order inside a scenario is no longer checked
   mechanically; a reordered prerequisite must be caught by the scenario's own

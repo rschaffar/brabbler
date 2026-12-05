@@ -91,8 +91,10 @@ Use existing test owners and [test-writing guidance](../test-writing.md), synthe
 Complete acceptance after source/review settlement:
 
 ```sh
-nix run .#test -- all --workers 4 --jobs 12
+nix run .#test -- all
 ```
+
+(Updated for ADR 0050: bare `all` selects widths automatically.)
 
 Follow the testing guide for resource admission and preparation/execution timing. If the existing public account/catalog interfaces cannot satisfy a concrete receiving case, stop for a bounded design decision rather than adding a settings/runtime framework or changing Pi.
 

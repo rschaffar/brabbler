@@ -78,7 +78,7 @@ export async function run(args, { cwd = process.cwd(), ambient = process.env, co
     console.log('nix run .#test -- core [--file <path>] [--jobs 1..32] [--inventory-only] [--offline]');
     console.log('nix run .#test -- e2e [--group all|' + Object.keys(groups).join('|') + `] [--workers 1..${MAX_BROWSER_WORKERS}] [--offline]`);
     console.log('nix run .#test -- service [--offline] (genuine Home Manager deployment VM)');
-    console.log(`nix run .#test -- all [--workers 1..${MAX_BROWSER_WORKERS}] [--jobs 1..32] [--offline] (core + browser + deployment; one snapshot; without flags, picks the widest widths that still overlap)`);
+    console.log(`nix run .#test -- all [--workers 1..${MAX_BROWSER_WORKERS}] [--jobs 1..32] [--offline] (core + browser + deployment; one snapshot; without flags: up to four browser sandboxes and the widest core width that still overlaps, else serial)`);
     console.log('Fresh execution, not a cached check. Selected groups/files are NOT full acceptance. Nix realizes prerequisites automatically.');
     return;
   }
