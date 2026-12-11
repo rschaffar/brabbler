@@ -7,6 +7,32 @@ Lockfile changes also require updating `nix/npm-deps.nix`. Nix realizes matching
 built dependencies automatically for packages and acceptance. Writable manual-development
 shells still enforce their checkout dependency marker; never bypass it.
 
+## npm maintenance refresh (2026-12-11)
+
+Root/demo update js-yaml to **5.6.0**, ESLint to **10.17.0** (within the
+new `^10.16.0` range), PostCSS to **8.5.35**, Node 24 typings to **24.19.5**
+and React typings to **19.3.3**. Root updates Mammoth to **1.13.1** and
+Playwright/playwright-core to **1.66.0**. Private test support updates jsdom to
+**31.2.0**, which requires Undici **8.14.1** in that independent lock. The app
+and Pi still use Undici **8.12.4**. Both Nix npm-cache hashes use fetcher format 2.
+The Pi, Next/preset, Mermaid/ELK, Pierre, TypeBox, native PTY and TypeScript
+pins or resolutions are unchanged.
+
+Both locks resolve Mermaid's transitive DOMPurify to **3.5.1** without changing
+Mermaid. Demo resolves lint-only cross-spawn to **7.1.2**, matching root's
+existing version. TypeScript-ESLint **8.75.0** removes the old minimatch 10.x
+branch in both locks. Demo resolves minimatch **11.0.12**; root shares Pi's
+exact **11.0.9** pin and adds no override. Fresh lock-only registry audits
+report two low-severity records in both the root full and runtime-only views
+(one minimatch advisory, `GHSA-3924-r96c-gp9w`, and its Pi parent); demo and
+test support report no findings. This is not whole-artifact security clearance.
+The existing lint peer-support exception still applies.
+
+Mammoth now uses argparse **3.0.3**, removing its old `sprintf-js` dependency.
+The DOCX regression still proves that plain and styled conversions do not load
+the CLI parser; it also checks that `sprintf-js` is no longer resolvable.
+The separate Next lint glob-boundary regression remains unchanged.
+
 ## Pi SDK 1.9.1 checkpoint (2026-12-11)
 
 The four direct Pi pins and all eight coordinated packages move from **1.8.0**
@@ -750,7 +776,7 @@ intentionally ends the app's advertised Node 22 baseline rather than pairing Nod
 24 typings with a promise of Node 22 support. Actual complete acceptance targets
 the pinned Linux runtime, not every newer version accepted by the minimum check.
 
-Root/demo resolve **@types/node 24.19.2**, **TypeScript 6.0.3** and its Node-typing
+Root/demo resolve **@types/node 24.19.5**, **TypeScript 6.0.3** and its Node-typing
 support dependency **undici-types 7.24.6**. The original Node/TypeScript adoption
 left runtime libraries, SDK/native PTY/locking/math pins, ESLint rules, TypeScript
 configuration, Nix inputs and Home Manager state version unchanged. The later
