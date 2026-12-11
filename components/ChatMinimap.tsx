@@ -255,7 +255,8 @@ export const ChatMinimap = memo(function ChatMinimap({
   const [allNodes, setAllNodes] = useState<NodeInfo[]>([]);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [minimapHeight, setMinimapHeight] = useState(600);
-  const [minimapHovered, setMinimapHovered] = useState(false);
+  // Opened by clicking the strip, never by merely hovering it.
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [mouseYRatio, setMouseYRatio] = useState<number | null>(null);
   const draggingRef = useRef(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -555,14 +556,14 @@ export const ChatMinimap = memo(function ChatMinimap({
 
   const showPreview = useCallback(() => {
     cancelPreviewHide();
-    setMinimapHovered(true);
+    setPreviewOpen(true);
   }, [cancelPreviewHide]);
 
   const schedulePreviewHide = useCallback(() => {
     cancelPreviewHide();
     previewHideTimerRef.current = setTimeout(() => {
       previewHideTimerRef.current = null;
-      setMinimapHovered(false);
+      setPreviewOpen(false);
       setMouseYRatio(null);
     }, PREVIEW_HIDE_DELAY);
   }, [cancelPreviewHide]);
@@ -612,14 +613,14 @@ export const ChatMinimap = memo(function ChatMinimap({
   const nearestNodeIndex = nearestNode?.index ?? null;
 
   useEffect(() => {
-    if (!minimapHovered || nearestNodeIndex === null) return;
+    if (!previewOpen || nearestNodeIndex === null) return;
     const previewBox = previewBoxRef.current;
     const previewItem = previewItemRefs.current.get(nearestNodeIndex);
     if (!previewBox || !previewItem) return;
     const targetTop = previewItem.offsetTop
       - (previewBox.clientHeight - previewItem.offsetHeight) / 2;
     previewBox.scrollTop = Math.max(0, targetTop);
-  }, [allNodes, minimapHovered, nearestNodeIndex]);
+  }, [allNodes, previewOpen, nearestNodeIndex]);
 
   if (!visible) return null;
 
@@ -632,7 +633,7 @@ export const ChatMinimap = memo(function ChatMinimap({
     <div
       ref={containerRef}
       onMouseDown={handleMouseDown}
-      onMouseEnter={showPreview}
+      onMouseEnter={cancelPreviewHide}
       onMouseLeave={schedulePreviewHide}
       onMouseMove={(event) => {
         const rect = event.currentTarget.getBoundingClientRect();
@@ -663,7 +664,7 @@ export const ChatMinimap = memo(function ChatMinimap({
       />
 
       {positionedNodes.map((node) => {
-        const isNearest = minimapHovered && nearestNode?.index === node.index;
+        const isNearest = nearestNode?.index === node.index;
         const isActive = activeIndex === node.index;
 
         return (
@@ -701,12 +702,12 @@ export const ChatMinimap = memo(function ChatMinimap({
         );
       })}
 
-      {minimapHovered && allNodes.length > 0 && (
+      {previewOpen && allNodes.length > 0 && (
         <div
           ref={previewBoxRef}
           className={styles.preview}
           data-minimap-preview-box=""
-          onMouseEnter={showPreview}
+          onMouseEnter={cancelPreviewHide}
           onMouseDown={(event) => event.stopPropagation()}
           onMouseMove={(event) => event.stopPropagation()}
         >

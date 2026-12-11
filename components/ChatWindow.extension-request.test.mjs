@@ -285,6 +285,11 @@ for (const unrevealed of [false, true]) test(`actual minimap navigation relinqui
   await h.frames.fire(h.frames.take()); assert.equal(scroller.scrollTop, 416, 'only the chat scroller is assigned');
   const node = h.view.container.querySelector('[data-minimap-node-index]'); assert.equal(Boolean(node), true);
   await h.view.dispatch(node.parentElement, new h.view.window.MouseEvent('mouseover', { bubbles: true }));
+  assert.equal(h.view.container.querySelector('[data-minimap-preview-box]'), null, 'hover alone leaves the preview closed');
+  // Open by clicking outside the marker's hit radius: the preview button stays the only navigation.
+  await h.view.dispatch(node.parentElement, new h.view.window.MouseEvent('mousedown', { bubbles: true, clientY: 10000 }));
+  await h.view.dispatch(h.view.window, new h.view.window.MouseEvent('mouseup'));
+  assert.equal(reveals, 0, 'opening the preview away from a marker does not navigate');
   await click(h.view, h.view.container.querySelector('[data-minimap-preview-user="0"]'));
   assert.equal(reveals, unrevealed ? 1 : 0);
   const afterNavigation = scroller.scrollTop;
