@@ -952,7 +952,7 @@ for shipped copies rather than treating the old lockfile label as authoritative.
 
 Review source-availability obligations for MPL components (including web-push and
 Lightning CSS) and LGPL source/relinking obligations for redistributed libvips.
-Mermaid **12.3** resolves elkjs **0.12.1** and uses ELK by default; it is not an
+Mermaid **12.4.1** resolves elkjs **0.12.1** and uses ELK by default; it is not an
 unused optional engine in Brabbler. ELK/elkjs declare EPL-2.0 OR GPL-3.0-or-later;
 continue the EPL option and retain secondary-license notices plus EMF-GWT's
 independent EPL-1.0 notices. The separate checksummed `brabbler-sources` output
@@ -974,11 +974,13 @@ certification or production artifact review is implied by development acceptance
 
 ## Mermaid migration
 
-Root/demo resolve Mermaid **12.3.0**. Its Node >=22.12 requirement fits the
-application's >=24.0.0 requirement. The existing initialize/parse/render
-adapter required no API changes; desktop/mobile browser coverage exercises math,
-themes, source/preview, zoom, SVG exports, polling and live diagram updates.
-This does not certify every Mermaid diagram grammar or optional layout engine.
+Root/demo resolve Mermaid **12.4.1**, which fixes hangs in several diagram
+types. Its Node >=22.12 requirement fits the application's >=24.0.0
+requirement. Only Mermaid's resolved version changes: keep DOMPurify **3.5.1**,
+elkjs **0.12.1**, the matching ELK source asset and the existing renderer
+configuration. Desktop/mobile browser coverage exercises math, themes,
+source/preview, zoom, SVG exports, polling and live diagram updates. This does
+not certify every Mermaid diagram grammar or optional layout engine.
 
 ## KaTeX compatibility exception
 
@@ -990,7 +992,7 @@ vulnerable nested copies. The conditional inherited-trust vulnerability
 is fixed from 0.18.2; it requires pre-existing prototype pollution.
 
 This is **outside the adapters' declared upstream ranges**: rehype-katex 7.0.1
-requests `^0.16.0`, and Mermaid 12.3.0 requests `^0.18.0`. It is a narrowly tested local
+requests `^0.16.0`, and Mermaid 12.4.1 requests `^0.18.0`. It is a narrowly tested local
 compatibility exception, not upstream support or proof that all formulas work.
 Keep the exact pin until adapter releases support a fixed renderer, then remove
 the override after verifying every resolved copy and CSS alignment again.
