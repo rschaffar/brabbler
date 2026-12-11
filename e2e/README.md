@@ -164,8 +164,8 @@ responses. All earlier state assertions remain. The old receipt is refused befor
 callback execution; core owners retain the raw-byte/refusal/threshold/MIME/framing
 matrix and real Next adapter/compressor coverage. No browser deadline changes or
 client encoding workarounds are used. [Dependency maintenance](../docs/dependencies.md)
-owns reassessment on future Next updates. Next 16.4.6 uses its native compressor;
-the temporary adapter is retired, with small unknown-length responses following
+owns reassessment on future Next updates. Brabbler uses Next's native compressor
+without a custom adapter. Small unknown-length responses follow
 upstream policy rather than the former application cutoff.
 
 ## Contributor recipes and proof boundaries

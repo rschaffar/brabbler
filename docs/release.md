@@ -181,8 +181,8 @@ complete fresh Linux Nix acceptance: **529 core files / 4,495 tests / 14 suites*
 all **26 browser/terminal groups / 60 receipts**, and genuine Home Manager
 deployment in **404 seconds**, including in-run realization. JSON API gzip
 was supported there through the exact-version/source-guarded Next compressor
-filter. The current Next 16.4.6 update retires that adapter in favour of native
-compression; [dependency maintenance](dependencies.md) records the owner's
+filter. The November 10 update to Next 16.4.6 retired that adapter in favour of
+native compression; [dependency maintenance](dependencies.md) records the owner's
 small-response behaviour decision and current verification status.
 The [verified maintenance record](plans/archived/2026-11-07_runtime-maintenance-plan.md)
 binds inputs, phase timings, failures and limits. This is not a new native-macOS

@@ -7,6 +7,17 @@ Lockfile changes also require updating `nix/npm-deps.nix`. Nix realizes matching
 built dependencies automatically for packages and acceptance. Writable manual-development
 shells still enforce their checkout dependency marker; never bypass it.
 
+## Next framework refresh (2026-12-11)
+
+Root/demo update Next and `eslint-config-next` from **16.4.6 to 16.5.1**.
+The regular Next dependency `@next/safe-image-optimization` **0.0.5** adds
+optional platform workers, and the optional sharp resolution moves to **0.35.6**.
+No image, build-engine, request-header guard, proxy or compression configuration
+changes. Both app and demo keep `images.unoptimized`; this does not establish
+whether native bytes are redistributed. The Next ESLint preset's TypeScript
+peer range remains compatible with **6.0.3** and excludes TypeScript 7. The
+existing ESLint plugin peer-support exception still applies.
+
 ## Nix input refresh (2026-12-11)
 
 Nixpkgs `a349d4b3ce421fa2a68b233bf13609665ebf0884` supplies Node **24.22.3**,
