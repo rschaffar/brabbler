@@ -4,6 +4,6 @@
 # is needed when installing packages from the completed cache derivation.
 fetchNpmDeps {
   inherit src;
-  hash = "sha256-Jdg0GpyXLi3CAp26DC8ZeNdvQ+wT15SsRU7gLsN2k44=";
+  hash = "sha256-6hE/bF4k7q4Dtjlw4L4BHV0WTFu7UcXuSlcZsNQMa7k=";
   fetcherVersion = 2;
 }
