@@ -1,4 +1,4 @@
-import { parsePatchFiles, SPLIT_WITH_NEWLINES, type ExpansionDirections, type FileDiffMetadata } from "@pierre/diffs";
+import { parsePatchFiles, splitWithNewlines, type ExpansionDirections, type FileDiffMetadata } from "@pierre/diffs";
 import { MAX_DIFF_CONTEXT_LINES, MAX_DIFF_FILE_BYTES, type DiffContext } from "./diff-context";
 
 export type ReadingMode = "diff" | "before" | "after";
@@ -12,7 +12,8 @@ export interface DiffReviewModel {
   scrollLeft: number; query: string;
 }
 let nextId = 0;
-const lines = (contents: string) => contents === "" ? [] : contents.split(SPLIT_WITH_NEWLINES);
+// Keep line terminators for exact comparison with Pierre's parsed hunks.
+const lines = (contents: string) => contents === "" ? [] : splitWithNewlines(contents);
 
 export function changeTargets(file: FileDiffMetadata): DiffLineTarget[] {
   const targets: DiffLineTarget[] = [];
