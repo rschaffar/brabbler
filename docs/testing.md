@@ -8,7 +8,7 @@ acceptance mode for this baseline. A prebuilt release archive has an additional
 ordinary-runtime installation path and smoke check; neither replaces this Nix
 baseline. Execution uses synthetic data and no external providers. Normal realization may fetch pinned inputs or substitutes.
 
-The selected Nix runtime is Node **24.22.2** throughout modules, the application,
+The selected Nix runtime is Node **24.22.3** throughout modules, the application,
 core/fresh runners and VM fixtures. Core's fail-closed runtime-major check requires
 **24**; changing the runtime means updating that guard deliberately, not accepting
 arbitrary ambient Node. Root/demo use TypeScript **6.0.3** and Node 24 typings.
