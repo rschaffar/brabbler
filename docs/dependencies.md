@@ -7,6 +7,64 @@ Lockfile changes also require updating `nix/npm-deps.nix`. Nix realizes matching
 built dependencies automatically for packages and acceptance. Writable manual-development
 shells still enforce their checkout dependency marker; never bypass it.
 
+## Application dependency compatibility (2026-12-11)
+
+Complete fresh Linux acceptance of Mermaid, Next, Pierre and host TypeBox passed
+**545 core files / 4,924 tests / 14 suites**, **26 browser/terminal groups /
+61 receipts**, and the genuine Home Manager VM. `nix run --no-write-lock-file
+.#test -- all` took **439s**, selecting eight effective core workers and four
+overlapping browser sandboxes. Core took 371.2s (367.7s file-execution window);
+browser took 361.9s (95.4s support realization, 7.0s definition publication,
+259.5s group-client window); service took 70.5s including realization (19.8s
+of guest evidence). The level durations overlap and are not additive. Focused
+checks below had already realized npm modules and the current static outputs.
+
+The full-run content/mode SHA-256 was
+`a2f1d73a299de27d289b349749391859415b62c6fc0fbae2e70e5e1c8a72aab0`.
+Only this evidence changed afterward. Fresh lock-only audits report the same two
+linked low-severity records in root and none in demo; the private support lock
+is unchanged.
+
+The Linux application's `.tgz` SHA-256 is
+`8869f20f8ba355b7f0b004260548a846696f1f29d715ea1ee69ac491e0769f3b`.
+Its packed members contain no separate native or WebAssembly payloads. The
+Linux Nix module tree does contain the safe-image worker, libvips and Pierre's
+patch WebAssembly file. The archive's dependency notices match their recorded
+hashes for the inspected packages, and its ELK locator and source archive match
+elkjs/ELK **0.12.1**. This inventory check is not a full audit of bundled code or
+an ordinary-runtime portable-install smoke test.
+
+Focused checks: the Mermaid-only packaged Markdown group and both KaTeX lock
+checks passed; the Next candidate passed 21 guard/transport/dependency/lint
+checks; the Pierre/TypeBox candidate passed 57 focused tests after replacing the
+removed export that blocked the first typecheck. Demo passed its independent
+clean install, type generation, typecheck, lint (existing unused-locale warning)
+and 10 search/lint regression tests. No native macOS/Windows or live-provider
+verification is claimed.
+
+## Diff viewer and host schema refresh (2026-12-11)
+
+Root updates Pierre Diffs to **1.7.3** (with its new `@pierre/patches`
+**0.0.1** dependency, Highlights **0.7.0** and Theme **2.1.0**) and the
+host's TypeBox to **1.4.9**. The SDK keeps its separately resolved TypeBox
+**1.3.27**. The strict patch parser and `CodeView` stay in production. Pierre
+replaces its line-splitting regex with the public `splitWithNewlines` helper;
+the host keeps the same newline-preserving immutable context comparison. Pierre also removed
+the private line iterator used by a test; the hydration regression now counts
+actual split and unified lines from its public renderer. A truncated
+second file must be refused without returning the first file as a partial list.
+
+## Next framework refresh (2026-12-11)
+
+Root/demo update Next and `eslint-config-next` from **16.4.6 to 16.5.1**.
+The regular Next dependency `@next/safe-image-optimization` **0.0.5** adds
+optional platform workers, and the optional sharp resolution moves to **0.35.6**.
+No image, build-engine, request-header guard, proxy or compression configuration
+changes. Both app and demo keep `images.unoptimized`; this does not establish
+whether native bytes are redistributed. The Next ESLint preset's TypeScript
+peer range remains compatible with **6.0.3** and excludes TypeScript 7. The
+existing ESLint plugin peer-support exception still applies.
+
 ## Nix input refresh (2026-12-11)
 
 Nixpkgs `a349d4b3ce421fa2a68b233bf13609665ebf0884` supplies Node **24.22.3**,
@@ -952,7 +1010,7 @@ for shipped copies rather than treating the old lockfile label as authoritative.
 
 Review source-availability obligations for MPL components (including web-push and
 Lightning CSS) and LGPL source/relinking obligations for redistributed libvips.
-Mermaid **12.3** resolves elkjs **0.12.1** and uses ELK by default; it is not an
+Mermaid **12.4.1** resolves elkjs **0.12.1** and uses ELK by default; it is not an
 unused optional engine in Brabbler. ELK/elkjs declare EPL-2.0 OR GPL-3.0-or-later;
 continue the EPL option and retain secondary-license notices plus EMF-GWT's
 independent EPL-1.0 notices. The separate checksummed `brabbler-sources` output
@@ -974,11 +1032,13 @@ certification or production artifact review is implied by development acceptance
 
 ## Mermaid migration
 
-Root/demo resolve Mermaid **12.3.0**. Its Node >=22.12 requirement fits the
-application's >=24.0.0 requirement. The existing initialize/parse/render
-adapter required no API changes; desktop/mobile browser coverage exercises math,
-themes, source/preview, zoom, SVG exports, polling and live diagram updates.
-This does not certify every Mermaid diagram grammar or optional layout engine.
+Root/demo resolve Mermaid **12.4.1**, which fixes hangs in several diagram
+types. Its Node >=22.12 requirement fits the application's >=24.0.0
+requirement. Only Mermaid's resolved version changes: keep DOMPurify **3.5.1**,
+elkjs **0.12.1**, the matching ELK source asset and the existing renderer
+configuration. Desktop/mobile browser coverage exercises math, themes,
+source/preview, zoom, SVG exports, polling and live diagram updates. This does
+not certify every Mermaid diagram grammar or optional layout engine.
 
 ## KaTeX compatibility exception
 
@@ -990,7 +1050,7 @@ vulnerable nested copies. The conditional inherited-trust vulnerability
 is fixed from 0.18.2; it requires pre-existing prototype pollution.
 
 This is **outside the adapters' declared upstream ranges**: rehype-katex 7.0.1
-requests `^0.16.0`, and Mermaid 12.3.0 requests `^0.18.0`. It is a narrowly tested local
+requests `^0.16.0`, and Mermaid 12.4.1 requests `^0.18.0`. It is a narrowly tested local
 compatibility exception, not upstream support or proof that all formulas work.
 Keep the exact pin until adapter releases support a fixed renderer, then remove
 the override after verifying every resolved copy and CSS alignment again.

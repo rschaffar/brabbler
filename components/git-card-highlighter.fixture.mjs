@@ -5,7 +5,7 @@ import { deferred } from '../lib/testing/async.fixture.mjs';
 // Parser, file types and React's CodeView retain the genuine package identity.
 const actual = await import(import.meta.resolve('@pierre/diffs'));
 export const parsePatchFiles = actual.parsePatchFiles;
-export const SPLIT_WITH_NEWLINES = actual.SPLIT_WITH_NEWLINES;
+export const splitWithNewlines = actual.splitWithNewlines;
 export const getFiletypeFromFileName = actual.getFiletypeFromFileName;
 export const FileRenderer = actual.FileRenderer;
 export const DiffHunksRenderer = actual.DiffHunksRenderer;
