@@ -238,7 +238,7 @@ test("registered worktree schema is Copilot-compatible and incomplete actions st
   assert.deepEqual(gitTools.map(tool => tool.name).sort(), ["git_cleanup", "git_commit", "git_merge", "git_policy", "git_rebase", "git_worktree"]);
 
   await t.test("actual Copilot OpenAI-completions payload has an object-root worktree schema", async () => {
-    const model = modelRuntime.getModel("github-copilot", "gemini-4-argon");
+    const model = modelRuntime.getModel("github-copilot", "gemini-4-hydrogen");
     assert.ok(model);
     let payload;
     const result = await openAICompletionsApi().streamSimple(model, normalizeContext({

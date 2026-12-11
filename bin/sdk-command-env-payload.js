@@ -1,16 +1,16 @@
 "use strict";
-/* Generated from public SDK 1.8.0 dist bytes; no SDK source vendoring. */
+/* Generated from public SDK 1.9.1 dist bytes; no SDK source vendoring. */
 module.exports = {
   "schemaVersion": 1,
-  "patchId": "brabbler-sdk-command-env-1.8.0-v3",
+  "patchId": "brabbler-sdk-command-env-1.9.1-v3",
   "packageName": "@earendil-works/pi-coding-agent",
-  "packageVersion": "1.8.0",
-  "packageJsonSha256": "c6cea1d1b7290cd596285ca4037deccb9c9a1e68ed801daa80ba6faea12874e8",
+  "packageVersion": "1.9.1",
+  "packageJsonSha256": "90bd1265da6779a1619516d314ab25b9d8e2ee182ff4a5aab92b5700e90dd711",
   "scope": "Twelve pinned modular SDK targets, including clipboard/browser helpers and RpcClient launch; excludes interactive-UI-only direct spawns, CLI/RPC bundles and arbitrary extension Node.js.",
   "helper": {
     "path": "dist/utils/brabbler-command-env.js",
-    "content": "/** Brabbler child-command environment policy, pinned to SDK 1.8.0.\n * Install-time downstream patch; never imported from the application runtime.\n * This is hygiene, not an extension sandbox. Filter only the final child copy:\n * explicit empty environments stay empty, and SSH/account/session values survive.\n */\nexport function sdkCommandEnvironment(source = process.env, platform = process.platform) {\n    const environment = { ...source };\n    for (const key of Object.keys(environment)) {\n        const name = platform === \"win32\" ? key.toUpperCase() : key;\n        if (name === \"BRABBLER_PASSWORD\") delete environment[key];\n    }\n    return environment;\n}\n",
-    "sha256": "eba1b52ad0db6175c915c27673593046c8f661b6995d224e054f83bba32c4a6c"
+    "content": "/** Brabbler child-command environment policy, pinned to SDK 1.9.1.\n * Install-time downstream patch; never imported from the application runtime.\n * This is hygiene, not an extension sandbox. Filter only the final child copy:\n * explicit empty environments stay empty, and SSH/account/session values survive.\n */\nexport function sdkCommandEnvironment(source = process.env, platform = process.platform) {\n    const environment = { ...source };\n    for (const key of Object.keys(environment)) {\n        const name = platform === \"win32\" ? key.toUpperCase() : key;\n        if (name === \"BRABBLER_PASSWORD\") delete environment[key];\n    }\n    return environment;\n}\n",
+    "sha256": "797e5fdd6c37ac1dd6a084d5e936ae7c35eb1ca2b5a68bdcd9623595d7f34bdd"
   },
   "files": [
     {

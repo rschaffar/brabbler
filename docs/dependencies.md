@@ -7,6 +7,70 @@ Lockfile changes also require updating `nix/npm-deps.nix`. Nix realizes matching
 built dependencies automatically for packages and acceptance. Writable manual-development
 shells still enforce their checkout dependency marker; never bypass it.
 
+## Pi SDK 1.9.1 checkpoint (2026-12-11)
+
+The four direct Pi pins and all eight coordinated packages move from **1.8.0**
+to **1.9.1**. No external resolution changes; Undici, TypeBox, Node, native PTY
+and the independent demo lock are unchanged. The published tarballs match the
+lock integrity values.
+
+All twelve child-environment targets are byte-identical to 1.8.0, so their
+recipes and original/patched hashes are unchanged. The manifest fingerprint,
+patch ID and helper are requalified for 1.9.1. The standalone exclusion now
+covers **94** entries. Both MCP guards move to exact 1.9.1. The bridged
+coding-agent MCP modules are byte-identical. pi-mcp's stdio transport now also
+terminates a server's leftover process group when the server exits on its own.
+See [SDK installation policy](sdk-command-environment.md).
+
+Notable upstream behavior changes, none requiring a host adaptation:
+
+- The system prompt gains a `model` section that names the model of the next
+  request and follows model switches.
+- Code-mode moves its tool listing into a `codemode` system prompt section and
+  adds `api()` lookup. The `codemode.inlineBudget` default drops from 3000 to 0;
+  Brabbler does not set it. While Code-mode is active, MCP servers are listed
+  there instead of in `mcp_servers`.
+- `getAllTools()` reports each tool's `outputSchema`. Models may carry `label`
+  and `rank`; fuzzy model matching prefers the lowest rank.
+- Catalog updates remove several models, including Copilot's `gemini-4-argon`.
+  The Git plugin's Copilot schema regression now uses `gemini-4-hydrogen`,
+  which still uses the OpenAI-completions API. Radius defaults to
+  `deepseek-v4.1-flash`.
+- Pi adds a built-in `google-ai-ultra` OAuth provider. Brabbler lists providers
+  by declared OAuth support, so its Models panel offers this sign-in unchanged.
+  Pi's source describes its OAuth client as approved by Google for Pi only and
+  says forks and other apps must register their own client. The owner chose to
+  keep the SDK behavior for this upgrade; revisit before relying on it. Its
+  sign-in sends an `info` event with Google's data-use terms and link; Brabbler
+  shows that as a transient progress message without the link.
+
+Session format remains v3. No credential or settings migration is required;
+Pi adds only an optional `radiusIntroShown` interactive setting.
+
+Fresh public lock-only audits match the 1.8.0 base lock exactly. The full graph
+reports **9 package findings**: 7 moderate in the TypeScript-ESLint minimatch
+chain (`GHSA-g3hv-75wg-m249`), the high transitive DOMPurify finding and a low
+finding on coding-agent. The runtime-only graph reports 3: DOMPurify, plus
+minimatch 11.0.9's low `GHSA-3924-r96c-gp9w` and its coding-agent parent.
+Pi 1.9.1 still pins that minimatch version; no override is added. This is not
+whole-artifact security clearance.
+
+Complete fresh Linux acceptance passed **545 core files / 4,924 tests / 14 suites**,
+all **26 browser/terminal groups / 61 receipts**, and the genuine Home Manager VM.
+Bare `nix run --no-write-lock-file .#test -- all` took **436s** end-to-end,
+selecting 12 core workers and four overlapping browser sandboxes. Core took
+310.7s; browser took 359.6s (115.4s support realization, 4.8s definition
+publication, 239.3s group-client window); service took 69.2s including
+realization. These envelopes are not additive. An earlier separate core run
+stopped on the superseded Copilot model fixture; the package build and earlier
+focused work had already realized dependencies, so this is not a cold-cache benchmark.
+
+The full-run content/mode SHA-256 is
+`6c1aba11e8ad59aa57b0ec8869493fd8160ad140810ef0fabd22e0587f64a433`.
+Afterwards only this evidence and two review clarifications in this section
+changed. Independent review found no blocking issue. No live-provider, native
+macOS/Windows or installed-service verification is claimed.
+
 ## Pi SDK 1.8.0 checkpoint (2026-12-04)
 
 The four direct Pi pins and all eight coordinated packages move from **1.7.0**
