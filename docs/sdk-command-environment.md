@@ -11,7 +11,7 @@ decision; the retired browser-SSH runtime locator is no longer filtered.
 ## Installation and verification
 
 `bin/sdk-command-env-payload.js` pins the public `@earendil-works/pi-coding-agent`
-**1.9.1** manifest and all twelve target modules by SHA-256, with original and
+**1.10.0** manifest and all twelve target modules by SHA-256, with original and
 patched hashes and exact replacement recipes. It contains only patch snippets,
 not vendored SDK modules. Its self-contained ESM helper is installed at
 `dist/utils/brabbler-command-env.js` inside the SDK and imports no application code.
@@ -106,12 +106,10 @@ hygiene, not isolation; a successful check is not a whole-SDK sandbox certificat
 The patch adds import lines to distributed JavaScript; existing upstream source
 maps are not regenerated and can show pre-patch coordinates. Reassess this bounded
 patch on every SDK change rather than widening accepted fingerprints casually.
-The 1.9.1 requalification keeps twelve targets, all byte-identical to 1.8.0;
-only the manifest fingerprint, patch ID and helper version comment change.
-No modular coding-agent file outside the bundle gains a new child-process call
-site. pi-mcp's stdio transport now also kills a server's leftover process group
-when the server exits on its own (Windows: `taskkill`); MCP transports remain
-outside this patch, as before.
+The 1.10.0 requalification keeps twelve targets, all byte-identical to 1.9.1;
+only the manifest fingerprint, patch ID and helper version comment change in
+the modular patch. No new modular child-process call site was found. pi-mcp's
+runtime code is byte-identical and remains outside this patch.
 Since 1.8.0, Pi passes Git Bash commands in `PI_BASH_COMMAND` on Windows. The configured
 shell resolver and shared Bash executor filter the final environment after adding
 that variable, preserving the command and any explicitly supplied isolation.
@@ -120,7 +118,7 @@ their existing filters. Each patch anchor occurs exactly once. Linux tests
 exercise the real shared executor's environment transport with a synthetic child;
 they do not exercise native Windows shell execution.
 
-The standalone exclusion fingerprints all **94** inventory entries. SDK 1.9.1
+The standalone exclusion requalifies all **94** inventory entries. SDK 1.10.0
 still declares Undici **8.12.4**; the application and SDK share one exact guarded
 resolution without an override. The manifest, helper, targets and complete
 bundle fingerprints come from published upstream bytes, never relaxed to accept

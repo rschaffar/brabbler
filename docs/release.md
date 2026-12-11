@@ -9,7 +9,7 @@ this is not an upstream release.
 - Repository selected by the owner: `https://github.com/rschaffar/brabbler`.
   Selection/local remote configuration does not create or remotely verify it.
 - Initial Brabbler version: **0.1.0**; Pi SDK compatibility is recorded separately
-  as **1.9.1**, including the guarded downstream policies below.
+  as **1.10.0**, including the guarded downstream policies below.
 - The root manifest remains `private: true`. No npm registry publication or
   package-name ownership is assumed. There is no automatic update query,
   release-upload job or demo deployment.
@@ -65,7 +65,7 @@ The archive contains `/third-party/NOTICE.md`, full legal texts, original legal
 text collected from pinned build dependencies and a generated source locator/hash.
 The application advertises the notice via `rel="license"`.
 
-ELK remains enabled for normal Mermaid 12.3 layouts. Its source asset follows
+ELK remains enabled for normal Mermaid 12.4.1 layouts. Its source asset follows
 upstream elkjs 0.12.1's declared ELK 0.12.1 release: immutable source trees,
 editable Java/JS/Xtend/GWT, runtime source JARs and source-bearing adapters,
 original build configuration/notices and input/tree hashes. No PR955 patches
@@ -92,7 +92,7 @@ need separate review/authorization.
 The modular SDK retains the existing exact-byte child-environment patch.
 The application and SDK both pin modular Undici **8.12.4** without a downstream
 override.
-The 1.9.1 manifest, twelve child-environment targets/helper and complete 94-entry
+The 1.10.0 manifest, twelve child-environment targets/helper and complete 94-entry
 standalone inventory are fingerprinted from actual upstream bytes. The
 owner-approved exclusion of the standalone `dist/bundle/` tree and its own `pi` CLI link remains the support
 boundary for Brabbler-owned installations, with a refreshed exact inventory. It is
@@ -109,6 +109,11 @@ Startup checks the policy read-only; it never removes or repairs dependencies.
 See [dependency dispositions](dependencies.md) for scope and remaining obligations.
 
 ## Current evidence and release gates
+
+The [Pi 1.10.0 checkpoint](dependencies.md#pi-sdk-1100-checkpoint-2026-12-11)
+records complete Linux Nix acceptance and exact-checksum portable Linux smoke
+for the updated package. Native macOS smoke was deferred for local integration,
+not waived for publication. Earlier archive evidence below is historical.
 
 The November 27 Pi 1.7.0 upgrade passed complete fresh Linux acceptance: **543
 core files / 4,920 tests / 14 suites**, **26 browser/terminal groups / 61 receipts**,

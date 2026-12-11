@@ -9,7 +9,7 @@ const { createHash } = require("node:crypto");
 const { createRequire } = require("node:module");
 const { resolveInstalledSdkRoot, payload } = require("./patch-sdk-command-env");
 const applicationRoot = path.resolve(__dirname, "..");
-const BUNDLE_DIGEST = "cf49a4e8d800ce90cd9b824c8374da13c1e603e33637b781f9ca2e87f6776356";
+const BUNDLE_DIGEST = "b5794700011913b350bb14d4107e6863297cfce58bc9fea53078b87e4aa763cc";
 const FIXED_UNDICI = "8.12.4";
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 function refusal(code) { return Object.assign(new Error(`SDK runtime policy refused (${code})`), { code }); }
@@ -30,7 +30,7 @@ function regular(file, limit = 1024 * 1024) {
 }
 function context(root) {
   const sdk = resolveInstalledSdkRoot(root);
-  if (hash(regular(path.join(sdk, "package.json"))) !== payload.packageJsonSha256 || payload.packageVersion !== "1.9.1") throw refusal("SDK_RUNTIME_VERSION");
+  if (hash(regular(path.join(sdk, "package.json"))) !== payload.packageJsonSha256 || payload.packageVersion !== "1.10.0") throw refusal("SDK_RUNTIME_VERSION");
   const require = createRequire(path.join(sdk, "package.json"));
   let undici;
   try { undici = JSON.parse(regular(require.resolve("undici/package.json"))); }
@@ -83,7 +83,7 @@ function verifyBundle(directory) {
 function checkSdkRuntimePolicy(root = applicationRoot) {
   const c = context(root);
   if (stat(c.bundle) || stat(c.staged) || cliLink(c)) throw refusal("SDK_RUNTIME_NOT_EXCLUDED");
-  return { packageVersion: "1.9.1", undiciVersion: FIXED_UNDICI, standaloneBundles: "excluded" };
+  return { packageVersion: "1.10.0", undiciVersion: FIXED_UNDICI, standaloneBundles: "excluded" };
 }
 function preflightOwnedSdk(root = applicationRoot) {
   // npm hoisting could share this SDK with another application. Require a physical
@@ -106,7 +106,7 @@ function preflightOwnedSdk(root = applicationRoot) {
 }
 function preflightSdkRuntimePolicy(root = applicationRoot) {
   preflightOwnedSdk(root);
-  return { owned: true, packageVersion: "1.9.1" };
+  return { owned: true, packageVersion: "1.10.0" };
 }
 function applySdkRuntimePolicy(root = applicationRoot) {
   const { c, link, bundle, staged, owned } = preflightOwnedSdk(root);
