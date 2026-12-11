@@ -153,6 +153,8 @@ storage default to blocked. Storage events synchronize tabs; failed writes retai
 the explicit in-tab choice over stale storage; peer disable/clear wins over an
 unsaved enable, and an unsaved enable is dropped across an unsubscribed gap.
 Minimap outlines always reduce images to noninteractive alt text.
+The desktop minimap's history preview opens only when the strip is clicked;
+hovering only highlights the nearest prompt marker. Leaving the strip closes it.
 Mermaid can load images while measuring labels before SVG publication. Its `@{`
 metadata (including quoted YAML keys), HTML/entities, Markdown-image syntax,
 custom initialization/frontmatter and CSS resource/escape syntax conservatively

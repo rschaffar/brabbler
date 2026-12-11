@@ -1500,6 +1500,10 @@ let nativeToolsFixture;
       assert.ok(rect);
       await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
       const preview = page.locator("[data-minimap-preview-box]");
+      // Hover alone must not cover the chat; a click opens the history preview.
+      assert.equal(await preview.count(), 0);
+      await page.mouse.down();
+      await page.mouse.up();
       await preview.getByRole("button", { name: "E2E compaction anchor", exact: true }).waitFor();
       await preview.getByRole("button", { name: "E2E compacted heading", exact: true }).click();
       await page.waitForFunction(() => {
