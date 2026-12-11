@@ -7,6 +7,64 @@ Lockfile changes also require updating `nix/npm-deps.nix`. Nix realizes matching
 built dependencies automatically for packages and acceptance. Writable manual-development
 shells still enforce their checkout dependency marker; never bypass it.
 
+## Nix input refresh (2026-12-11)
+
+Nixpkgs `a349d4b3ce421fa2a68b233bf13609665ebf0884` supplies Node **24.22.3**,
+Chromium **159.0.8154.58** and Git **2.56.1**, replacing **24.22.2**,
+**157.0.8103.38** and **2.56.0**. Shared Brotli remains **1.2.1**. Home
+Manager moves to `24e60be4c1e46ad242ef55631be1eabcb5f4065e` and still follows
+the project's nixpkgs input; the fixture's Home Manager state version is
+unchanged. Both npm cache hashes match under the old and new Nix inputs.
+The portable archive smoke workflow retains its independent Node **24.22.2** pin.
+
+Complete fresh Linux acceptance of the combined npm and Nix changes passed
+**545 core files / 4,924 tests / 14 suites**, **26 browser/terminal groups /
+61 receipts**, and the genuine Home Manager VM. `nix run --no-write-lock-file
+.#test -- all` took **509s** including realization and selected 12 effective
+core workers and four overlapping browser sandboxes. Core took 425.0s (345.2s
+file-execution window); browser took 423.3s (140.2s support realization, 12.7s
+definition publication, 270.3s group-client window); service took 77.7s
+including realization (19.3s guest evidence interval). These intervals overlap
+and are not additive. The npm-only checks below predated this run; the full run
+still realized the new toolchain and production package.
+
+The full-run content/mode SHA-256 was
+`b4832df40050aec9eb9304f694b5ef503895ffa5d5ae143c3ff2504b5c83abed`.
+Only this evidence changed afterward. No native macOS/Windows or live-provider
+verification is claimed.
+
+## npm maintenance refresh (2026-12-11)
+
+Root/demo update js-yaml to **5.6.0**, ESLint to **10.17.0** (within the
+new `^10.16.0` range), PostCSS to **8.5.35**, Node 24 typings to **24.19.5**
+and React typings to **19.3.3**. Root updates Mammoth to **1.13.1** and
+Playwright/playwright-core to **1.66.0**. Private test support updates jsdom to
+**31.2.0**, which requires Undici **8.14.1** in that independent lock. The app
+and Pi still use Undici **8.12.4**. Both Nix npm-cache hashes use fetcher format 2.
+The Pi, Next/preset, Mermaid/ELK, Pierre, TypeBox, native PTY and TypeScript
+pins or resolutions are unchanged.
+
+Both locks resolve Mermaid's transitive DOMPurify to **3.5.1** without changing
+Mermaid. Demo resolves lint-only cross-spawn to **7.1.2**, matching root's
+existing version. TypeScript-ESLint **8.75.0** removes the old minimatch 10.x
+branch in both locks. Demo resolves minimatch **11.0.12**; root shares Pi's
+exact **11.0.9** pin and adds no override. Fresh lock-only registry audits
+report two low-severity records in both the root full and runtime-only views
+(one minimatch advisory, `GHSA-3924-r96c-gp9w`, and its Pi parent); demo and
+test support report no findings. This is not whole-artifact security clearance.
+The existing lint peer-support exception still applies.
+
+Mammoth now uses argparse **3.0.3**, removing its old `sprintf-js` dependency.
+The DOCX regression still proves that plain and styled conversions do not load
+the CLI parser; it also checks that `sprintf-js` is no longer resolvable.
+The separate Next lint glob-boundary regression remains unchanged.
+
+On the npm-only candidate, both focused Nix core files passed (10 tests plus
+static checks). The independent demo clean install took 8s; type generation,
+typecheck, lint and its 10 search/lint regression tests passed in a further 21s
+with the existing unused-locale warning. Complete acceptance with the new Nix
+pins is recorded above.
+
 ## Pi SDK 1.9.1 checkpoint (2026-12-11)
 
 The four direct Pi pins and all eight coordinated packages move from **1.8.0**
@@ -740,17 +798,17 @@ releases require another inventory, not a perpetual-currentness claim.
 
 ## Node 24 and TypeScript 6 baseline
 
-Following explicit user approval, the Nix development, update, package,
-core/fresh-runner and VM fixture toolchains use **Node 24.22.2** from the
-selected upstream Nixpkgs recipe, including shared Brotli 1.2.1. The package and native modules share
-that runtime, including a fresh node-pty rebuild. Core's fail-closed runtime-major
-check now requires **24**, not a permissive 22-or-24 fallback. The launcher and
-root/demo manifests require **Node >=24.0.0**; the portable smoke workflow selects **24.22.2**. This
+The Nix development, update, package, core/fresh-runner and VM fixture
+toolchains use **Node 24.22.3** from the selected upstream Nixpkgs recipe,
+including shared Brotli 1.2.1. The package and native modules share that runtime,
+including a fresh node-pty rebuild. Core's fail-closed runtime-major check requires
+**24**, not a permissive 22-or-24 fallback. The launcher and root/demo manifests
+require **Node >=24.0.0**; the portable smoke workflow independently selects **24.22.2**. This
 intentionally ends the app's advertised Node 22 baseline rather than pairing Node
 24 typings with a promise of Node 22 support. Actual complete acceptance targets
 the pinned Linux runtime, not every newer version accepted by the minimum check.
 
-Root/demo resolve **@types/node 24.19.2**, **TypeScript 6.0.3** and its Node-typing
+Root/demo resolve **@types/node 24.19.5**, **TypeScript 6.0.3** and its Node-typing
 support dependency **undici-types 7.24.6**. The original Node/TypeScript adoption
 left runtime libraries, SDK/native PTY/locking/math pins, ESLint rules, TypeScript
 configuration, Nix inputs and Home Manager state version unchanged. The later

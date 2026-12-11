@@ -8,7 +8,7 @@ acceptance mode for this baseline. A prebuilt release archive has an additional
 ordinary-runtime installation path and smoke check; neither replaces this Nix
 baseline. Execution uses synthetic data and no external providers. Normal realization may fetch pinned inputs or substitutes.
 
-The selected Nix runtime is Node **24.22.2** throughout modules, the application,
+The selected Nix runtime is Node **24.22.3** throughout modules, the application,
 core/fresh runners and VM fixtures. Core's fail-closed runtime-major check requires
 **24**; changing the runtime means updating that guard deliberately, not accepting
 arbitrary ambient Node. Root/demo use TypeScript **6.0.3** and Node 24 typings.
@@ -141,7 +141,7 @@ inputs still admit their required support. Keep `package.json`'s packed-file
 exclusions in agreement and verify the realized package inventory and dependency
 input graph when support changes. The package's `node_modules` symlink exposes the
 full application module set, so a root devDependency would ship too. Do not add
-jsdom to the root manifest. **`jsdom@31.0.1`** instead has a private manifest/lock at
+jsdom to the root manifest. **`jsdom@31.2.0`** instead has a private manifest/lock at
 `lib/testing/package.json` and `lib/testing/package-lock.json`. The separate
 `nix/test-support.nix` output built successfully without React or node-pty and is
 linked only at `lib/testing/node_modules` in private core/static workspaces. Root

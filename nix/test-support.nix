@@ -7,7 +7,7 @@ in pkgs.stdenvNoCC.mkDerivation {
   inherit src nodejs;
   npmDeps = pkgs.fetchNpmDeps {
     inherit src;
-    hash = "sha256-7aZ6d12PxYb9viz47ZfvcE+sveWllX6kUFPEsAQCi6E=";
+    hash = "sha256-XzURxoddTeHz7D8tSR8ZJrVfgl9Xm8vogbsGarpe0nk=";
     fetcherVersion = 2;
   };
   # DOM support is pure JS. Never rebuild node-pty or install another React.
