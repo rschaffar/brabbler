@@ -7,6 +7,67 @@ Lockfile changes also require updating `nix/npm-deps.nix`. Nix realizes matching
 built dependencies automatically for packages and acceptance. Writable manual-development
 shells still enforce their checkout dependency marker; never bypass it.
 
+## Pi SDK 1.10.0 checkpoint (2026-12-11)
+
+All eight coordinated Pi packages move from **1.9.1 to 1.10.0**. Published
+archive integrity matches the lock. Other resolved versions, the demo and
+private test-support locks, and Nix inputs are unchanged. The application and
+SDK keep exact Undici **8.12.4**; the host and Pi TypeBox versions stay separate.
+Fresh full and runtime-only root npm audits still report the low minimatch
+advisory (`GHSA-3924-r96c-gp9w`) and its Pi parent. Pi still pins **11.0.9**;
+there is no new override or whole-artifact security claim.
+
+All twelve modular environment targets are byte-identical. The manifest,
+helper and complete **94-entry** standalone inventory are requalified without
+expanding the patch or deletion scope. The private configuration and runtime
+MCP bridge modules and pi-mcp runtime code are unchanged; both version guards
+advance to 1.10.0.
+
+Pi adds GPT-6.3 Astra for OpenAI and Codex (without Off/Minimal), uses reported
+llama.cpp template reasoning levels, and fixes the system-prompt model section
+after a switch. Brabbler continues to use the SDK's model capabilities and
+Codex reasoning adapter. The standalone TUI performance changes do not imply
+a browser rendering improvement.
+
+Code-mode no longer infers which MCP servers to wait for before executing.
+Pending namespaces allow broad tool discovery to answer while the connection
+is in progress; named calls wait inside the script. Existing extension API
+forwarding preserves Pi's readiness handling without a new host shim or
+additional tool authority. Extensions relying on the old `reachesTools`
+callback to register tools late should declare a pending namespace instead.
+A real SDK regression gates a synthetic server's tool registration and checks
+that discovery returns while a named call waits and dispatches only after
+registration.
+
+Complete fresh Linux acceptance passed **545 core files / 4,925 tests /
+14 suites**, **26 browser/terminal groups / 61 receipts**, and the genuine Home
+Manager VM. `nix run --no-write-lock-file .#test -- all` took **504s** including
+realization, with twelve effective core workers and four overlapping browser
+sandboxes. Core took 381.7s (377.9s file-execution window); browser took 417.2s
+(135.9s support realization, 5.6s definition publication, 275.7s group-client
+window); service took 78.2s including realization (20.9s guest evidence interval).
+The level durations overlap and are not additive. Focused SDK tests had already
+realized modules and the static outputs.
+
+Full-run content/mode SHA-256:
+`e1e6b0e01c2a7fba408614a4a893d17e69be8803be2cc3e377cace739151fc95`.
+A review-driven test-only cleanup change subsequently restored fixture globals
+even on shutdown failure. That exact file passed all **31** tests and static
+checks in **48s** (focused snapshot
+`09be8c4b0d0763b6118931fce5d6288a09bf381e8a3313da7bd91d52dec8d430`).
+The application and archive Nix output paths were unchanged; this is not a new
+full run.
+
+The exact archive passed ordinary Linux x86_64 / Node **24.22.2** container smoke
+in **14.2s** (**16s** including container launch and preparation). Production
+install, SDK policy, auth/restart/rotation, HTTP PTY and source/notice checks
+passed. Application SHA-256:
+`43cc8108daa157b0d0586817ab9d57c2282bde848ddc8b328f00fb32f62ff413`.
+Source archive SHA-256 (unchanged):
+`d7213b6a8a2be8c8ca196180c4e50067c8472b035276d4a13e5ac48ee56a381d`.
+The owner deferred native macOS smoke for local integration; it remains a
+publication gate. No native Windows or live-provider verification is claimed.
+
 ## Application dependency compatibility (2026-12-11)
 
 Complete fresh Linux acceptance of Mermaid, Next, Pierre and host TypeBox passed
